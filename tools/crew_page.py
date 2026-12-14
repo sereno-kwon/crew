@@ -351,7 +351,7 @@ def gb_products(p):
     <div class="hd">
       <p class="eyebrow">Products</p>
       <h2 class="title">Before, During, After<span class="sub">출발 전부터 라이딩 뒤까지, {len(p["products"])}가지 제품</span></h2>
-      <p class="desc">요헤미티 라인업은 라이딩의 흐름을 따라 짜여 있습니다. 라이딩 중의 에너지는 에너지젤, 후반 집중력은 카페인110, 회복은 단백질 쉐이크, 수분은 워터가 맡습니다.</p>
+      <p class="desc">요헤미티 라인업은 라이딩의 흐름을 따라 짜여 있습니다. 출발 전부터 수분은 워터, 라이딩 중의 에너지는 에너지젤, 후반 집중력은 카페인110, 라이딩 뒤 회복은 단백질 쉐이크가 맡습니다.</p>
     </div>
     <div class="cards four">
       {cards}
