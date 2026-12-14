@@ -715,7 +715,7 @@ def render_hub(programs):
       <div>
         <p class="eyebrow badge">Rubi Supply <b>Crew Support</b></p>
         <h1>Crew Support<span class="sub">루비서플라이 크루 서포트</span></h1>
-        <p class="desc">함께 달리는 크루를 위한 프로그램입니다. 루비서플라이가 공식 유통하는 브랜드를 크루 단위로 모아 공동구매가로 공급하고, 크루가 정한 한 곳으로 보내 드립니다. 첫 프로그램은 {first["titleKo"]}입니다.</p>
+        <p class="desc">루비와 함께 시즌을 준비하는 라이더들을 위한 프로그램입니다. 루비서플라이가 공식 유통하는 브랜드를 크루 단위로 모아 공동구매가로 공급하고, 크루가 정한 한 곳으로 보내 드립니다.</p>
         <div class="acts">
           {btn(first["titleKo"], "/" + first["slug"] + "/", solid=True)}
           {btn("카카오톡 문의", KAKAO, consult=True)}
