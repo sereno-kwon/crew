@@ -1,7 +1,8 @@
 {
-  "_readme": "crew.rubisupply.com/yohemite/ 원본. 크루 리더가 직접 신청하는 요헤미티 크루 공동구매(시크릿 공구) 페이지입니다. 품목별 tiers 에 [최소 수량, 공동구매가(원, 부가세 포함), 소비자가 대비 할인율(%)] 을 1·2·3단계 순서로 적습니다. 한 제품 이상이 1단계 최소 수량을 채우면 신청할 수 있고, 제품마다 그 제품의 합산 수량(맛 합산)으로 단계가 정해집니다. 최소 수량을 채우지 못한 다른 제품은 1단계 가격으로 계산합니다. 고친 뒤 python3 tools/build.py 를 실행하면 yohemite/index.html, 첫 화면 카드, sitemap.xml 이 바뀝니다. type 은 페이지 종류(group-order, 공동구매)입니다. sample 이 true 이면 예시 안내 띠가 나오고 검색 노출을 막습니다. secret 이 true 이면(시크릿 공구) 안내 띠 없이 검색 노출만 막고 sitemap 에서 뺍니다. 링크를 받은 크루만 보게 할 때 씁니다. active 를 false 로 두면 접수 마감으로 바뀝니다.",
+  "_readme": "crew.rubisupply.com/yohemite/ 원본. 크루 리더가 직접 신청하는 요헤미티 크루 공동구매(시크릿 공구) 페이지입니다. 품목별 tiers 에 [최소 수량, 공동구매가(원, 부가세 포함), 소비자가 대비 할인율(%)] 을 1·2·3단계 순서로 적습니다. 한 제품 이상이 1단계 최소 수량을 채우면 신청할 수 있고, 제품마다 그 제품의 합산 수량(맛 합산)으로 단계가 정해집니다. 최소 수량을 채우지 못한 다른 제품은 1단계 가격으로 계산합니다. 고친 뒤 python3 tools/build.py 를 실행하면 yohemite/index.html, 첫 화면 카드, sitemap.xml 이 바뀝니다. type 은 페이지 종류(group-order, 공동구매)입니다. sample 이 true 이면 예시 안내 띠가 나오고 검색 노출을 막습니다. secret 이 true 이면(시크릿 공구) 안내 띠 없이 검색 노출만 막고 sitemap 에서 뺍니다. 링크를 받은 크루만 보게 할 때 씁니다. active 를 false 로 두면 접수 마감으로 바뀝니다. code 는 접수번호 앞자리(YH-20261214-001)입니다. endpoint 에 Apps Script 웹 앱 주소를 넣으면 신청서가 그 주소로 접수되고 채널톡 팀챗으로 알림이 갑니다. 비워 두면 카카오톡 채널로 신청 문구를 보내는 방식이 됩니다.",
   "slug": "yohemite",
   "type": "group-order",
+  "code": "YH",
   "sample": false,
   "active": true,
   "order": 1,
@@ -303,5 +304,6 @@
   ],
   "secret": true,
   "payment": "계좌이체",
-  "receipt": "세금계산서, 현금영수증 발행 가능"
+  "receipt": "세금계산서, 현금영수증 발행 가능",
+  "endpoint": ""
 }

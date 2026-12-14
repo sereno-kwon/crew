@@ -6,6 +6,7 @@ data/programs/*.json (프로그램 하나에 파일 하나)를 원본으로 삼�
   - <slug>/index.html   프로그램 페이지 (type 별 템플릿, 지금은 group-order 공동구매)
   - sitemap.xml         공개(active true, sample false)인 페이지만 넣음
   - 404.html
+  - apps-script/Prices.gs  신청 접수 웹 앱(apps-script/Code.gs)이 금액을 다시 계산할 때 쓰는 가격표
 
 사용법: python3 tools/build.py          # 다시 쓰기
         python3 tools/build.py --check  # 바뀔 내용이 있으면 실패 (CI 용)
@@ -61,12 +62,32 @@ def sitemap(progs):
 """
 
 
+def prices_gs(progs):
+    data = {}
+    for p in progs:
+        if p.get("type") != "group-order":
+            continue
+        skus = {}
+        for x in p["products"]:
+            for o in (x["options"] or [""]):
+                sku = f'{x["slug"]}-{o}' if o else x["slug"]
+                skus[sku] = {"product": x["slug"], "name": f'{x["ko"]} {o}'.strip()}
+        data[p["slug"]] = {
+            "title": p["titleKo"], "code": p.get("code", p["slug"][:2].upper()), "mins": crew_page.mins_text(p),
+            "products": [{"slug": x["slug"], "ko": x["ko"], "unit": x["unit"], "tiers": x["tiers"]} for x in p["products"]],
+            "skus": skus,
+        }
+    return ("/** tools/build.py 가 data/programs/*.json 으로 만드는 가격표입니다. 직접 고치지 말고 JSON 을 고친 뒤 빌드해서 Apps Script 에 다시 붙여 넣으세요. */\n"
+            "var PROGRAMS = " + json.dumps(data, ensure_ascii=False, indent=2) + ";\n")
+
+
 def main():
     check_only = "--check" in sys.argv
     progs = load()
     out = {"index.html": crew_page.render_hub(progs), "404.html": crew_page.render_404()}
     for p in progs:
         out[f'{p["slug"]}/index.html'] = crew_page.RENDERERS[p["type"]](p)
+    out["apps-script/Prices.gs"] = prices_gs(progs)
     sm = ROOT / "sitemap.xml"
     old_sm = sm.read_text(encoding="utf-8") if sm.exists() else ""
     new_sm = sitemap(progs)

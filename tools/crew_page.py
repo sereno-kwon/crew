@@ -430,7 +430,7 @@ def gb_form_rows(p):
             label = f'{name} 수량({x["unit"]})'
             rows.append(f'<tr data-sku="{a(sku)}" data-product="{a(x["slug"])}" data-name="{a(name)}" data-unit="{a(x["unit"])}">'
                         f'<th scope="row">{x["ko"]}<span class="ko">{o or x["pack"]}</span></th><td class="p">{won(x["tiers"][0][1])}</td>'
-                        f'<td class="q"><input type="number" inputmode="numeric" min="0" step="1" placeholder="0" aria-label="{a(label)}"></td><td class="s"></td></tr>')
+                        f'<td class="q"><input type="number" name="q:{a(sku)}" inputmode="numeric" min="0" max="10000" step="1" placeholder="0" aria-label="{a(label)}"></td><td class="s"></td></tr>')
     return "\n              ".join(rows)
 
 
@@ -439,8 +439,8 @@ def gb_template(p):
     for x in p["products"]:
         for o in (x["options"] or [""]):
             lines.append(f'· {x["ko"]} {o}'.replace("  ", " ").rstrip() + f' ({x["unit"]}): ')
-    return "\n".join([f'[{p["titleKo"]} 신청]', "크루 이름: ", "크루 인원: ", "신청자 이름, 연락처: ", "받으실 주소: ",
-                      "입금자명: ", "증빙(세금계산서 / 현금영수증 / 필요 없음): ", "", "주문 제품"] + lines)
+    return "\n".join([f'[{p["titleKo"]} 신청]', "크루 이름: ", "크루 인원: ", "신청자 이름, 연락처: ", "받으실 주소: ", "입금자명: ",
+                      "증빙(세금계산서 / 현금영수증 / 필요 없음): ", "", "주문 제품"] + lines)
 
 
 def gb_config(p):
@@ -448,24 +448,91 @@ def gb_config(p):
                          for x in p["products"]], ensure_ascii=False))
 
 
+PRIVACY = [
+    ("수집 항목", "크루 이름, 크루 인원, 신청자 이름, 연락처, 받으실 주소, 입금자명, 증빙 정보(사업자등록번호, 이메일, 휴대폰 번호), 요청사항"),
+    ("이용 목적", "공동구매 접수와 안내, 입금 확인, 배송, 세금계산서와 현금영수증 발행"),
+    ("보관 기간", "거래 기록은 전자상거래법에 따라 5년 동안 보관한 뒤 파기합니다. 취소된 신청은 바로 파기합니다."),
+    ("저장 위치", "루비서플라이 내부 업무 도구(구글 스프레드시트, 채널톡)에 저장되며 접수 담당자만 열람합니다."),
+    ("동의 거부", "동의하지 않으셔도 되며, 이 경우 신청서 대신 카카오톡 채널로 신청하실 수 있습니다."),
+]
+
+
+def gb_steps(p):
+    if p.get("endpoint"):
+        second = ("신청서 보내기", "신청자 이름, 연락처, 받으실 주소를 넣고 개인정보 수집에 동의한 뒤 신청서를 보내 주세요. 접수되면 바로 담당자에게 알림이 가고 화면에 접수번호가 나옵니다.")
+    else:
+        second = GB_STEPS[1]
+    return [GB_STEPS[0], second] + GB_STEPS[2:]
+
+
+def gb_fields(p):
+    req = " required" if p.get("endpoint") else ""
+    star = ' <em aria-hidden="true">*</em>' if p.get("endpoint") else ""
+    return f"""<div class="ob-fields">
+          <label><span>크루 이름{star}</span><input name="crew" autocomplete="organization" maxlength="60" placeholder="예: 반포 새벽 라이딩"{req}></label>
+          <label><span>크루 인원</span><input name="people" type="number" inputmode="numeric" min="1" max="9999" placeholder="예: 30"></label>
+          <label><span>신청자 이름{star}</span><input name="name" autocomplete="name" maxlength="40"{req}></label>
+          <label><span>연락처{star}</span><input name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="010-0000-0000"{req}></label>
+          <label class="full"><span>받으실 주소{star}</span><input name="address" autocomplete="street-address" maxlength="200" placeholder="한 곳으로 일괄 배송합니다"{req}></label>
+          <label><span>입금자명</span><input name="payer" maxlength="40" placeholder="비우면 신청자 이름"></label>
+          <label><span>증빙</span><select name="receipt"><option>필요 없음</option><option>세금계산서</option><option>현금영수증</option></select></label>
+          <label class="full"><span>증빙 정보</span><input name="receipt_info" maxlength="120" placeholder="세금계산서: 사업자등록번호, 이메일 / 현금영수증: 휴대폰 번호"></label>
+          <label class="full"><span>요청사항</span><textarea name="memo" rows="3" maxlength="500" placeholder="받으실 날짜, 맛 구성 등"></textarea></label>
+        </div>"""
+
+
+def gb_kakao_block(p, hidden=False):
+    return f"""<div class="ob-kakao"{" hidden" if hidden else ""}>
+          <label class="eyebrow" style="display:block;margin-top:20px" for="ob-msg">카카오톡으로 보낼 신청 문구</label>
+          <textarea id="ob-msg" readonly style="margin-top:8px">{a(gb_template(p))}</textarea>
+          <div class="acts">
+            <button type="button" class="btn" data-copy>신청 문구 복사</button>
+            {btn("카카오톡으로 신청", KAKAO, solid=not p.get("endpoint"), consult=True, extra=" data-kakao")}
+          </div>
+          <p class="ob-copied" aria-live="polite"></p>
+        </div>"""
+
+
+def gb_submit_block(p):
+    privacy = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in PRIVACY)
+    return f"""<div class="ob-send">
+          <label class="agree"><input type="checkbox" name="agree" value="yes" required> 개인정보 수집과 이용에 동의합니다 <em aria-hidden="true">*</em></label>
+          <details class="privacy"><summary>자세히 보기</summary><dl>{privacy}</dl></details>
+          <div class="acts">
+            <button type="submit" class="btn solid" data-submit>신청서 보내기</button>
+          </div>
+          <p class="ob-result" role="status" aria-live="polite"></p>
+        </div>"""
+
+
 def gb_order(p):
-    steps = "\n        ".join(f'<li><p class="n">{i:02d}</p><h3>{t}</h3><p>{gb_fill(d, p)}</p></li>' for i, (t, d) in enumerate(GB_STEPS, 1))
+    ep = p.get("endpoint", "")
+    steps = "\n        ".join(f'<li><p class="n">{i:02d}</p><h3>{t}</h3><p>{gb_fill(d, p)}</p></li>' for i, (t, d) in enumerate(gb_steps(p), 1))
+    desc = ("아래 신청서에 수량과 신청자 정보를 넣고 보내 주시면 바로 접수됩니다. 담당자가 확인해 입금 계좌를 안내해 드립니다."
+            if ep else "신청은 루비서플라이 카카오톡 채널로 받습니다. 아래 신청서에서 수량을 담고 문구를 복사해 보내 주시면 담당자가 확인해 연락드립니다.")
+    form_attrs = f' action="{a(ep)}" method="post"' if ep else ""
+    side_end = (gb_submit_block(p) + "\n        " + gb_kakao_block(p, hidden=True)) if ep else gb_kakao_block(p)
+    note = (f'부가세 포함, {p["shipping"]}, 결제는 {p["payment"]}로만 받고, 세금계산서와 현금영수증을 발행해 드립니다. '
+            + ("보내 주신 신청서는 루비서플라이 담당자에게 바로 전달됩니다. 문의는 " + f'<a href="{KAKAO}" target="_blank" rel="noopener">카카오톡 채널</a>로 해 주세요.'
+               if ep else "이 페이지에 넣은 내용은 어디에도 저장되거나 전송되지 않습니다. 복사한 문구를 카카오톡 채널 대화창에 붙여 넣어 보내 주세요."))
     return f"""<section id="order" class="tint">
     <div class="wrap sec">
     <div class="hd">
       <p class="eyebrow">How to Order</p>
       <h2 class="title">How to Order<span class="sub">공동구매 신청 방법</span></h2>
-      <p class="desc">신청은 루비서플라이 카카오톡 채널로 받습니다. 아래 신청서에서 수량을 담고 문구를 복사해 보내 주시면 담당자가 확인해 연락드립니다.</p>
+      <p class="desc">{desc}</p>
     </div>
     <ol class="olist three">
         {steps}
     </ol>
-    <form class="ob" data-order data-products="{gb_config(p)}" data-title="{a(p["titleKo"])} 신청" aria-label="{a(p["titleKo"])} 신청서">
+    <form class="ob"{form_attrs} data-order data-endpoint="{a(ep)}" data-products="{gb_config(p)}" data-title="{a(p["titleKo"])} 신청" aria-label="{a(p["titleKo"])} 신청서">
+      <input type="hidden" name="program" value="{a(p["slug"])}">
+      <input type="hidden" name="via" value="">
+      <input type="hidden" name="t" value="">
+      <input type="hidden" name="page" value="{a(url(p))}">
+      <label class="hp" aria-hidden="true">홈페이지<input name="website" tabindex="-1" autocomplete="off"></label>
       <div>
-        <div class="ob-fields">
-          <label>크루 이름<input name="crew" autocomplete="organization" placeholder="예: 반포 새벽 라이딩"></label>
-          <label>크루 인원<input name="people" type="number" inputmode="numeric" min="1" placeholder="예: 30"></label>
-        </div>
+        {gb_fields(p)}
         <table>
           <thead><tr><th scope="col">제품</th><th scope="col">단가</th><th scope="col">수량</th><th scope="col">금액</th></tr></thead>
           <tbody>
@@ -482,14 +549,8 @@ def gb_order(p):
           <div class="sum"><dt>공동구매가 합계</dt><dd data-o="sum">0원</dd></div>
         </dl>
         <p class="ob-state">한 제품 이상 최소 수량({mins_text(p)})부터 신청하실 수 있습니다.</p>
-        <label class="eyebrow" style="display:block;margin-top:20px" for="ob-msg">카카오톡으로 보낼 신청 문구</label>
-        <textarea id="ob-msg" readonly style="margin-top:8px">{a(gb_template(p))}</textarea>
-        <div class="acts">
-          <button type="button" class="btn" data-copy>신청 문구 복사</button>
-          {btn("카카오톡으로 신청", KAKAO, solid=True, consult=True, extra=" data-kakao")}
-        </div>
-        <p class="ob-copied" aria-live="polite"></p>
-        <p class="ob-note">부가세 포함, {p["shipping"]}, 결제는 {p["payment"]}로만 받고, 세금계산서와 현금영수증을 발행해 드립니다. 이 페이지에 넣은 내용은 어디에도 저장되거나 전송되지 않습니다. 복사한 문구를 카카오톡 채널 대화창에 붙여 넣어 보내 주세요.</p>
+        {side_end}
+        <p class="ob-note">{note}</p>
       </div>
     </form>
     </div>

@@ -115,3 +115,28 @@
 .ob td.p{white-space:nowrap}
 .ob > div > .ob-note{margin-top:12px}
 .price-table.tiers thead th{text-align:left}
+
+/* 신청서: 신청자 정보, 개인정보 동의, 보내기 */
+.ob-fields label.full{grid-column:1/-1}
+.ob-fields em,.agree em{font-style:normal;color:var(--accent)}
+.ob select,.ob-fields textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:0;width:100%;min-width:0}
+.ob select{height:44px;padding:0 10px}
+.ob-fields textarea{padding:10px 12px;resize:vertical;min-height:72px}
+.ob select:focus,.ob-fields textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.hp{position:absolute!important;left:-10000px!important;width:1px;height:1px;overflow:hidden}
+.ob-send{margin-top:20px}
+.agree{display:flex!important;gap:10px;align-items:center;font-size:14px!important;color:var(--ink)!important}
+.agree input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
+.privacy{margin-top:8px;font-size:12px;line-height:18px;color:var(--muted)}
+.privacy summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px;width:max-content}
+.privacy dl{margin:8px 0 0}
+.privacy dl div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:12px;line-height:18px}
+.privacy dd{margin:0}
+.ob-send .acts{margin-top:16px}
+.ob-send .btn{flex:1 1 auto;justify-content:space-between}
+.ob-send .btn[disabled]{opacity:.5;cursor:wait}
+.ob-result{margin-top:12px;font-size:14px;line-height:21px;min-height:21px}
+.ob-result.ok{color:var(--ink)}
+.ob-result.err{color:#b0303f}
+.ob-done{background:var(--bg);border-top:2px solid var(--accent);padding:18px 16px;margin-top:16px}
+.ob-done b{display:block;font-weight:400;font-size:22px;letter-spacing:-0.5px;margin:4px 0 8px;font-variant-numeric:tabular-nums}

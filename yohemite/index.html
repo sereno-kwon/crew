@@ -289,7 +289,7 @@
 </script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=66091f6a">
-<link rel="stylesheet" href="/assets/crew.css?v=f54bf41d">
+<link rel="stylesheet" href="/assets/crew.css?v=19988c44">
 </head>
 <body data-model="yohemite" style="--accent:#e2531f">
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -471,23 +471,35 @@
         <li><p class="n">04</p><h3>일괄 출고</h3><p>입금이 확인되면 강남 물류센터에서 검수한 뒤 한 곳으로 모아 보내 드립니다. 출고 일정은 입금 확인 때 함께 안내해 드립니다.</p></li>
         <li><p class="n">05</p><h3>크루에 나누기</h3><p>받으신 제품은 크루 안에서 나눠 주세요. 제품과 맛별로 나눠 담아 보내 드립니다.</p></li>
     </ol>
-    <form class="ob" data-order data-products="[{&quot;slug&quot;: &quot;gel-caf&quot;, &quot;ko&quot;: &quot;요헤미티 에너지젤 카페인110&quot;, &quot;short&quot;: &quot;카페인110&quot;, &quot;unit&quot;: &quot;팩&quot;, &quot;tiers&quot;: [[30, 16500, 48], [60, 16300, 49], [90, 16000, 50]]}, {&quot;slug&quot;: &quot;gel&quot;, &quot;ko&quot;: &quot;요헤미티 에너지젤&quot;, &quot;short&quot;: &quot;에너지젤&quot;, &quot;unit&quot;: &quot;팩&quot;, &quot;tiers&quot;: [[30, 15500, 48], [60, 15300, 49], [90, 15000, 50]]}, {&quot;slug&quot;: &quot;protein&quot;, &quot;ko&quot;: &quot;요헤미티 단백질 쉐이크 데일리&quot;, &quot;short&quot;: &quot;쉐이크&quot;, &quot;unit&quot;: &quot;팩&quot;, &quot;tiers&quot;: [[30, 21900, 45], [60, 21500, 46], [90, 21000, 47]]}, {&quot;slug&quot;: &quot;water&quot;, &quot;ko&quot;: &quot;요헤미티 워터&quot;, &quot;short&quot;: &quot;워터&quot;, &quot;unit&quot;: &quot;통&quot;, &quot;tiers&quot;: [[50, 6900, 42], [100, 6600, 45], [200, 6200, 48]]}]" data-title="요헤미티 크루 공동구매 신청" aria-label="요헤미티 크루 공동구매 신청서">
+    <form class="ob" data-order data-endpoint="" data-products="[{&quot;slug&quot;: &quot;gel-caf&quot;, &quot;ko&quot;: &quot;요헤미티 에너지젤 카페인110&quot;, &quot;short&quot;: &quot;카페인110&quot;, &quot;unit&quot;: &quot;팩&quot;, &quot;tiers&quot;: [[30, 16500, 48], [60, 16300, 49], [90, 16000, 50]]}, {&quot;slug&quot;: &quot;gel&quot;, &quot;ko&quot;: &quot;요헤미티 에너지젤&quot;, &quot;short&quot;: &quot;에너지젤&quot;, &quot;unit&quot;: &quot;팩&quot;, &quot;tiers&quot;: [[30, 15500, 48], [60, 15300, 49], [90, 15000, 50]]}, {&quot;slug&quot;: &quot;protein&quot;, &quot;ko&quot;: &quot;요헤미티 단백질 쉐이크 데일리&quot;, &quot;short&quot;: &quot;쉐이크&quot;, &quot;unit&quot;: &quot;팩&quot;, &quot;tiers&quot;: [[30, 21900, 45], [60, 21500, 46], [90, 21000, 47]]}, {&quot;slug&quot;: &quot;water&quot;, &quot;ko&quot;: &quot;요헤미티 워터&quot;, &quot;short&quot;: &quot;워터&quot;, &quot;unit&quot;: &quot;통&quot;, &quot;tiers&quot;: [[50, 6900, 42], [100, 6600, 45], [200, 6200, 48]]}]" data-title="요헤미티 크루 공동구매 신청" aria-label="요헤미티 크루 공동구매 신청서">
+      <input type="hidden" name="program" value="yohemite">
+      <input type="hidden" name="via" value="">
+      <input type="hidden" name="t" value="">
+      <input type="hidden" name="page" value="https://crew.rubisupply.com/yohemite/">
+      <label class="hp" aria-hidden="true">홈페이지<input name="website" tabindex="-1" autocomplete="off"></label>
       <div>
         <div class="ob-fields">
-          <label>크루 이름<input name="crew" autocomplete="organization" placeholder="예: 반포 새벽 라이딩"></label>
-          <label>크루 인원<input name="people" type="number" inputmode="numeric" min="1" placeholder="예: 30"></label>
+          <label><span>크루 이름</span><input name="crew" autocomplete="organization" maxlength="60" placeholder="예: 반포 새벽 라이딩"></label>
+          <label><span>크루 인원</span><input name="people" type="number" inputmode="numeric" min="1" max="9999" placeholder="예: 30"></label>
+          <label><span>신청자 이름</span><input name="name" autocomplete="name" maxlength="40"></label>
+          <label><span>연락처</span><input name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="010-0000-0000"></label>
+          <label class="full"><span>받으실 주소</span><input name="address" autocomplete="street-address" maxlength="200" placeholder="한 곳으로 일괄 배송합니다"></label>
+          <label><span>입금자명</span><input name="payer" maxlength="40" placeholder="비우면 신청자 이름"></label>
+          <label><span>증빙</span><select name="receipt"><option>필요 없음</option><option>세금계산서</option><option>현금영수증</option></select></label>
+          <label class="full"><span>증빙 정보</span><input name="receipt_info" maxlength="120" placeholder="세금계산서: 사업자등록번호, 이메일 / 현금영수증: 휴대폰 번호"></label>
+          <label class="full"><span>요청사항</span><textarea name="memo" rows="3" maxlength="500" placeholder="받으실 날짜, 맛 구성 등"></textarea></label>
         </div>
         <table>
           <thead><tr><th scope="col">제품</th><th scope="col">단가</th><th scope="col">수량</th><th scope="col">금액</th></tr></thead>
           <tbody>
-              <tr data-sku="gel-caf" data-product="gel-caf" data-name="요헤미티 에너지젤 카페인110" data-unit="팩"><th scope="row">요헤미티 에너지젤 카페인110<span class="ko">1팩 10포</span></th><td class="p">16,500원</td><td class="q"><input type="number" inputmode="numeric" min="0" step="1" placeholder="0" aria-label="요헤미티 에너지젤 카페인110 수량(팩)"></td><td class="s"></td></tr>
-              <tr data-sku="gel" data-product="gel" data-name="요헤미티 에너지젤" data-unit="팩"><th scope="row">요헤미티 에너지젤<span class="ko">1팩 10포</span></th><td class="p">15,500원</td><td class="q"><input type="number" inputmode="numeric" min="0" step="1" placeholder="0" aria-label="요헤미티 에너지젤 수량(팩)"></td><td class="s"></td></tr>
-              <tr data-sku="protein-고소한 곡물맛" data-product="protein" data-name="요헤미티 단백질 쉐이크 데일리 고소한 곡물맛" data-unit="팩"><th scope="row">요헤미티 단백질 쉐이크 데일리<span class="ko">고소한 곡물맛</span></th><td class="p">21,900원</td><td class="q"><input type="number" inputmode="numeric" min="0" step="1" placeholder="0" aria-label="요헤미티 단백질 쉐이크 데일리 고소한 곡물맛 수량(팩)"></td><td class="s"></td></tr>
-              <tr data-sku="protein-카카오 크런치맛" data-product="protein" data-name="요헤미티 단백질 쉐이크 데일리 카카오 크런치맛" data-unit="팩"><th scope="row">요헤미티 단백질 쉐이크 데일리<span class="ko">카카오 크런치맛</span></th><td class="p">21,900원</td><td class="q"><input type="number" inputmode="numeric" min="0" step="1" placeholder="0" aria-label="요헤미티 단백질 쉐이크 데일리 카카오 크런치맛 수량(팩)"></td><td class="s"></td></tr>
-              <tr data-sku="water-오리지널" data-product="water" data-name="요헤미티 워터 오리지널" data-unit="통"><th scope="row">요헤미티 워터<span class="ko">오리지널</span></th><td class="p">6,900원</td><td class="q"><input type="number" inputmode="numeric" min="0" step="1" placeholder="0" aria-label="요헤미티 워터 오리지널 수량(통)"></td><td class="s"></td></tr>
-              <tr data-sku="water-레몬" data-product="water" data-name="요헤미티 워터 레몬" data-unit="통"><th scope="row">요헤미티 워터<span class="ko">레몬</span></th><td class="p">6,900원</td><td class="q"><input type="number" inputmode="numeric" min="0" step="1" placeholder="0" aria-label="요헤미티 워터 레몬 수량(통)"></td><td class="s"></td></tr>
-              <tr data-sku="water-피치" data-product="water" data-name="요헤미티 워터 피치" data-unit="통"><th scope="row">요헤미티 워터<span class="ko">피치</span></th><td class="p">6,900원</td><td class="q"><input type="number" inputmode="numeric" min="0" step="1" placeholder="0" aria-label="요헤미티 워터 피치 수량(통)"></td><td class="s"></td></tr>
-              <tr data-sku="water-청포도" data-product="water" data-name="요헤미티 워터 청포도" data-unit="통"><th scope="row">요헤미티 워터<span class="ko">청포도</span></th><td class="p">6,900원</td><td class="q"><input type="number" inputmode="numeric" min="0" step="1" placeholder="0" aria-label="요헤미티 워터 청포도 수량(통)"></td><td class="s"></td></tr>
+              <tr data-sku="gel-caf" data-product="gel-caf" data-name="요헤미티 에너지젤 카페인110" data-unit="팩"><th scope="row">요헤미티 에너지젤 카페인110<span class="ko">1팩 10포</span></th><td class="p">16,500원</td><td class="q"><input type="number" name="q:gel-caf" inputmode="numeric" min="0" max="10000" step="1" placeholder="0" aria-label="요헤미티 에너지젤 카페인110 수량(팩)"></td><td class="s"></td></tr>
+              <tr data-sku="gel" data-product="gel" data-name="요헤미티 에너지젤" data-unit="팩"><th scope="row">요헤미티 에너지젤<span class="ko">1팩 10포</span></th><td class="p">15,500원</td><td class="q"><input type="number" name="q:gel" inputmode="numeric" min="0" max="10000" step="1" placeholder="0" aria-label="요헤미티 에너지젤 수량(팩)"></td><td class="s"></td></tr>
+              <tr data-sku="protein-고소한 곡물맛" data-product="protein" data-name="요헤미티 단백질 쉐이크 데일리 고소한 곡물맛" data-unit="팩"><th scope="row">요헤미티 단백질 쉐이크 데일리<span class="ko">고소한 곡물맛</span></th><td class="p">21,900원</td><td class="q"><input type="number" name="q:protein-고소한 곡물맛" inputmode="numeric" min="0" max="10000" step="1" placeholder="0" aria-label="요헤미티 단백질 쉐이크 데일리 고소한 곡물맛 수량(팩)"></td><td class="s"></td></tr>
+              <tr data-sku="protein-카카오 크런치맛" data-product="protein" data-name="요헤미티 단백질 쉐이크 데일리 카카오 크런치맛" data-unit="팩"><th scope="row">요헤미티 단백질 쉐이크 데일리<span class="ko">카카오 크런치맛</span></th><td class="p">21,900원</td><td class="q"><input type="number" name="q:protein-카카오 크런치맛" inputmode="numeric" min="0" max="10000" step="1" placeholder="0" aria-label="요헤미티 단백질 쉐이크 데일리 카카오 크런치맛 수량(팩)"></td><td class="s"></td></tr>
+              <tr data-sku="water-오리지널" data-product="water" data-name="요헤미티 워터 오리지널" data-unit="통"><th scope="row">요헤미티 워터<span class="ko">오리지널</span></th><td class="p">6,900원</td><td class="q"><input type="number" name="q:water-오리지널" inputmode="numeric" min="0" max="10000" step="1" placeholder="0" aria-label="요헤미티 워터 오리지널 수량(통)"></td><td class="s"></td></tr>
+              <tr data-sku="water-레몬" data-product="water" data-name="요헤미티 워터 레몬" data-unit="통"><th scope="row">요헤미티 워터<span class="ko">레몬</span></th><td class="p">6,900원</td><td class="q"><input type="number" name="q:water-레몬" inputmode="numeric" min="0" max="10000" step="1" placeholder="0" aria-label="요헤미티 워터 레몬 수량(통)"></td><td class="s"></td></tr>
+              <tr data-sku="water-피치" data-product="water" data-name="요헤미티 워터 피치" data-unit="통"><th scope="row">요헤미티 워터<span class="ko">피치</span></th><td class="p">6,900원</td><td class="q"><input type="number" name="q:water-피치" inputmode="numeric" min="0" max="10000" step="1" placeholder="0" aria-label="요헤미티 워터 피치 수량(통)"></td><td class="s"></td></tr>
+              <tr data-sku="water-청포도" data-product="water" data-name="요헤미티 워터 청포도" data-unit="통"><th scope="row">요헤미티 워터<span class="ko">청포도</span></th><td class="p">6,900원</td><td class="q"><input type="number" name="q:water-청포도" inputmode="numeric" min="0" max="10000" step="1" placeholder="0" aria-label="요헤미티 워터 청포도 수량(통)"></td><td class="s"></td></tr>
           </tbody>
         </table>
         <p class="ob-note">단가는 제품별 합산 수량에 맞춰 바뀝니다. 수량을 넣기 전에는 1단계 가격이 보입니다.</p>
@@ -500,8 +512,9 @@
           <div class="sum"><dt>공동구매가 합계</dt><dd data-o="sum">0원</dd></div>
         </dl>
         <p class="ob-state">한 제품 이상 최소 수량(카페인110·에너지젤·쉐이크 30팩 이상, 워터 50통 이상)부터 신청하실 수 있습니다.</p>
-        <label class="eyebrow" style="display:block;margin-top:20px" for="ob-msg">카카오톡으로 보낼 신청 문구</label>
-        <textarea id="ob-msg" readonly style="margin-top:8px">[요헤미티 크루 공동구매 신청]
+        <div class="ob-kakao">
+          <label class="eyebrow" style="display:block;margin-top:20px" for="ob-msg">카카오톡으로 보낼 신청 문구</label>
+          <textarea id="ob-msg" readonly style="margin-top:8px">[요헤미티 크루 공동구매 신청]
 크루 이름: 
 크루 인원: 
 신청자 이름, 연락처: 
@@ -518,11 +531,12 @@
 · 요헤미티 워터 레몬 (통): 
 · 요헤미티 워터 피치 (통): 
 · 요헤미티 워터 청포도 (통): </textarea>
-        <div class="acts">
-          <button type="button" class="btn" data-copy>신청 문구 복사</button>
-          <a class="btn solid" href="https://pf.kakao.com/_NFnBj/chat" data-consult target="_blank" rel="noopener" data-kakao>카카오톡으로 신청</a>
+          <div class="acts">
+            <button type="button" class="btn" data-copy>신청 문구 복사</button>
+            <a class="btn solid" href="https://pf.kakao.com/_NFnBj/chat" data-consult target="_blank" rel="noopener" data-kakao>카카오톡으로 신청</a>
+          </div>
+          <p class="ob-copied" aria-live="polite"></p>
         </div>
-        <p class="ob-copied" aria-live="polite"></p>
         <p class="ob-note">부가세 포함, 배송비 무료, 결제는 계좌이체로만 받고, 세금계산서와 현금영수증을 발행해 드립니다. 이 페이지에 넣은 내용은 어디에도 저장되거나 전송되지 않습니다. 복사한 문구를 카카오톡 채널 대화창에 붙여 넣어 보내 주세요.</p>
       </div>
     </form>
@@ -594,6 +608,6 @@
 </footer>
 
 <script src="/assets/site.js?v=d308386f" defer></script>
-<script src="/assets/crew.js?v=87ae6493" defer></script>
+<script src="/assets/crew.js?v=dc82d52d" defer></script>
 </body>
 </html>
