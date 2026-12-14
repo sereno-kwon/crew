@@ -302,5 +302,6 @@
     }
   ],
   "secret": true,
-  "payment": "계좌이체"
+  "payment": "계좌이체",
+  "receipt": "세금계산서, 현금영수증 발행 가능"
 }
