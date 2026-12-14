@@ -93,3 +93,25 @@
   .prog-list.solo .prog h3{font-size:var(--t-title);line-height:1.15;letter-spacing:-1px}
   .prog-list.solo .prog p{font-size:15px;line-height:22px;max-width:52ch}
 }
+
+/* 수량 단계별 공동구매가 표 (1·2·3단계) */
+.price-table.tiers table{min-width:640px}
+.price-table.tiers td.c{text-align:left;vertical-align:top;padding-right:20px}
+.price-table.tiers td.c .mn{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.price-table.tiers th[scope="row"]{vertical-align:top;padding-top:13px}
+@media (max-width:599px){
+  .price-table.tiers table,.price-table.tiers tbody,.price-table.tiers tr{display:block;min-width:0}
+  .price-table.tiers thead{display:none}
+  .price-table.tiers tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
+  .price-table.tiers tr > :nth-child(2){display:block}
+  .price-table.tiers th[scope="row"]{grid-column:1/-1;border:0;padding:14px 0 6px}
+  .price-table.tiers td.c{border:0;padding:4px 0;font-size:15px}
+}
+/* 신청서: 제품별 단계 현황 */
+.ob-tiers{list-style:none;margin:0 0 4px;padding:0}
+.ob-tiers li{display:grid;gap:2px;padding:12px 0;border-top:1px solid var(--line);font-size:14px;line-height:20px;font-variant-numeric:tabular-nums}
+.ob-tiers .v{color:var(--accent)}
+.ob-tiers .h{font-size:12px;color:var(--muted)}
+.ob td.p{white-space:nowrap}
+.ob > div > .ob-note{margin-top:12px}
+.price-table.tiers thead th{text-align:left}

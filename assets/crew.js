@@ -1,38 +1,60 @@
 /* crew.rubisupply.com 공동구매 신청서.
-   [data-order] 안의 수량을 합산해 합계, 정상가 대비 차액, 최소 주문 금액 충족 여부를 보여주고
-   카카오톡 채널에 붙여 넣을 신청 문구를 만듭니다. 자바스크립트가 없으면 빈 신청 양식 문구가 그대로 보입니다.
-   구성 예의 a[data-kit] 를 누르면 그 수량이 신청서에 담깁니다 (맛이 여러 개인 품목은 고르게 나눔). */
+   [data-order] 의 data-products(제품별 단계 가격)로 제품마다 합산 수량에 맞는 단가를 정하고,
+   합계와 신청 가능 여부(한 제품 이상 최소 수량)를 보여주며 카카오톡 채널에 붙여 넣을 신청 문구를 만듭니다.
+   최소 수량에 못 미친 제품은 1단계 가격으로 계산합니다. 자바스크립트가 없으면 빈 신청 양식 문구가 그대로 보입니다.
+   구성 예의 a[data-kit] 를 누르면 그 수량이 신청서에 담깁니다 (맛이 여러 개인 제품은 고르게 나눔). */
 (function(){
   var form = document.querySelector('[data-order]');
   if (!form) return;
-  var min = +form.dataset.min || 0;
+  var products; try { products = JSON.parse(form.dataset.products); } catch (e) { return; }
   var title = form.dataset.title || '크루 공동구매 신청';
   var rows = [].slice.call(form.querySelectorAll('tr[data-sku]'));
   var out = function(k){ return form.querySelector('[data-o="' + k + '"]'); };
   var ta = form.querySelector('textarea');
   var state = form.querySelector('.ob-state');
   var copied = form.querySelector('.ob-copied');
+  var steps = ['1단계', '2단계', '3단계', '4단계'];
   function won(n){ return n.toLocaleString('ko-KR') + '원'; }
   function field(name){ var el = form.querySelector('[name="' + name + '"]'); return el ? el.value.trim() : ''; }
   function qty(r){ var v = parseInt(r.querySelector('input').value, 10); return isNaN(v) || v < 0 ? 0 : v; }
+  function tier(p, q){ var i = 0; p.tiers.forEach(function(t, n){ if (q >= t[0]) i = n; }); return i; }
+  function minsText(){
+    return products.map(function(p){ return p.short + ' ' + p.tiers[0][0] + p.unit; }).join(', ');
+  }
 
   function update(){
-    var sum = 0, list = 0, n = 0, lines = [];
-    rows.forEach(function(r){
-      var q = qty(r), p = +r.dataset.price, l = +r.dataset.list;
-      var sub = q * p;
-      r.querySelector('td.s').textContent = q ? won(sub) : '';
+    var totals = {};
+    rows.forEach(function(r){ totals[r.dataset.product] = (totals[r.dataset.product] || 0) + qty(r); });
+    var sum = 0, n = 0, ok = false, tiersHtml = [], tierLines = [];
+    products.forEach(function(p){
+      var q = totals[p.slug] || 0, i = tier(p, q), price = p.tiers[i][1];
+      if (q >= p.tiers[0][0]) ok = true;
+      rows.filter(function(r){ return r.dataset.product === p.slug; }).forEach(function(r){
+        var rq = qty(r);
+        r.querySelector('td.p').textContent = won(price);
+        r.querySelector('td.s').textContent = rq ? won(rq * price) : '';
+      });
       if (!q) return;
-      sum += sub; list += q * l; n += q;
-      lines.push('· ' + r.dataset.name + ' ' + q + r.dataset.unit + ' (' + won(sub) + ')');
+      sum += q * price; n += q;
+      var reached = q >= p.tiers[0][0];
+      var label = reached ? steps[i] + ' ' + p.tiers[i][2] + '%' : '1단계 가격 적용';
+      var next = p.tiers[reached ? i + 1 : 0];
+      var hint = next ? (reached ? next[0] - q + p.unit + ' 더 담으면 ' + steps[i + 1] + ' ' + won(next[1]) : '최소 수량 ' + next[0] + p.unit + '까지 ' + (next[0] - q) + p.unit) : '가장 낮은 단계입니다';
+      tiersHtml.push('<li><span class="t">' + p.ko + ' ' + q + p.unit + '</span><span class="v">' + won(price) + ' · ' + label + '</span><span class="h">' + hint + '</span></li>');
+      tierLines.push(p.ko + ' 합계 ' + q + p.unit + ', 1' + p.unit + ' ' + won(price) + (reached ? ' (' + steps[i] + ')' : ' (1단계 가격)'));
     });
+    out('tiers').innerHTML = tiersHtml.join('');
     out('sum').textContent = won(sum);
-    out('list').textContent = won(list);
-    out('save').textContent = list > sum ? '− ' + won(list - sum) : '0원';
     out('count').textContent = n ? n + '개' : '0개';
-    if (!n) { state.textContent = '수량을 넣으면 합계가 계산됩니다. 크루 합산 ' + won(min) + ' 이상부터 신청하실 수 있습니다.'; state.className = 'ob-state'; }
-    else if (sum < min) { state.textContent = '최소 주문 금액까지 ' + won(min - sum) + ' 남았습니다.'; state.className = 'ob-state'; }
-    else { state.textContent = '최소 주문 금액(' + won(min) + ')을 넘었습니다. 아래 문구를 카카오톡 채널로 보내 주세요.'; state.className = 'ob-state ok'; }
+    if (!n) { state.textContent = '한 제품 이상 최소 수량(' + minsText() + ')부터 신청하실 수 있습니다.'; state.className = 'ob-state'; }
+    else if (!ok) { state.textContent = '아직 최소 수량을 채운 제품이 없습니다. ' + minsText() + ' 가운데 하나 이상을 채워 주세요.'; state.className = 'ob-state'; }
+    else { state.textContent = '신청하실 수 있습니다. 아래 문구를 카카오톡 채널로 보내 주세요.'; state.className = 'ob-state ok'; }
+
+    var lines = [];
+    rows.forEach(function(r){
+      var q = qty(r); if (!q) return;
+      lines.push('· ' + r.dataset.name + ' ' + q + r.dataset.unit);
+    });
     var crew = field('crew'), people = field('people');
     ta.value = [
       '[' + title + ']',
@@ -40,12 +62,14 @@
       '크루 인원: ' + (people ? people + '명' : ''),
       '신청자 이름, 연락처: ',
       '받으실 주소: ',
+      '결제 방법(카드 / 계좌 입금): ',
       '',
-      '주문 품목',
-      lines.length ? lines.join('\n') : '· (품목과 수량)',
+      '주문 제품',
+      lines.length ? lines.join('\n') : '· (제품과 수량)',
       '',
-      '합계(공동구매가): ' + won(sum)
-    ].join('\n');
+      tierLines.join('\n'),
+      '합계(공동구매가, 부가세 포함): ' + won(sum)
+    ].join('\n').replace(/\n\n\n/g, '\n\n');
   }
 
   function copy(){

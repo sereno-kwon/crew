@@ -32,15 +32,15 @@ def check(p):
     """Catch data mistakes before they reach the page."""
     slugs = {x["slug"] for x in p["products"]}
     for x in p["products"]:
-        if x["crew"] >= x["price"]:
-            raise SystemExit(f'{p["slug"]}: {x["slug"]} 공동구매가({x["crew"]})가 정상가({x["price"]})보다 낮지 않습니다.')
+        t = x["tiers"]
+        if any(t[i][0] >= t[i + 1][0] or t[i][1] < t[i + 1][1] for i in range(len(t) - 1)):
+            raise SystemExit(f'{p["slug"]}: {x["slug"]} tiers 는 최소 수량이 커지고 가격이 같거나 낮아지는 순서여야 합니다.')
     for k in p.get("kits", []):
         for s, _ in k["items"]:
             if s not in slugs:
-                raise SystemExit(f'{p["slug"]}: 구성 예 "{k["t"]}" 의 품목 {s} 가 products 에 없습니다.')
-        crew, _ = crew_page.kit_total(p, k)
-        if crew < p["minOrder"]:
-            print(f'주의: {p["slug"]} 구성 예 "{k["t"]}" 합계 {crew:,}원이 최소 주문 금액 {p["minOrder"]:,}원보다 적습니다.')
+                raise SystemExit(f'{p["slug"]}: 구성 예 "{k["t"]}" 의 제품 {s} 가 products 에 없습니다.')
+        if not crew_page.kit_ok(p, k):
+            print(f'주의: {p["slug"]} 구성 예 "{k["t"]}" 는 최소 수량을 채운 제품이 없어 신청할 수 없는 구성입니다.')
 
 
 def sitemap(progs):

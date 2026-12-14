@@ -78,13 +78,9 @@ def man(n):
     return f"{n // 10000:,}만원" if n % 10000 == 0 else won(n)
 
 
-def pct(p):
-    """Discount of the crew price against the regular price, rounded down to a whole percent."""
-    return (p["price"] - p["crew"]) * 100 // p["price"]
-
-
 def indexable(p):
-    return bool(p.get("active")) and not p.get("sample")
+    """Search engines see a program only when it is open, not a sample, and not a secret (link-only) program."""
+    return bool(p.get("active")) and not p.get("sample") and not p.get("secret")
 
 
 def url(p):
@@ -187,60 +183,81 @@ def contact_sec(sub, desc):
 # ---------------------------------------------------------------- group order (공동구매) fixed copy
 
 GB_STEPS = [
-    ("수량 담기", "아래 신청서에 크루 이름과 품목별 수량을 넣습니다. 구성 예를 눌러 시작하셔도 됩니다. 합계와 최소 주문 금액 충족 여부가 바로 계산됩니다."),
+    ("수량 담기", "아래 신청서에 크루 이름과 제품별 수량을 넣습니다. 구성 예를 눌러 시작하셔도 됩니다. 제품마다 수량에 맞는 단계 가격과 합계가 바로 계산됩니다."),
     ("카카오톡으로 보내기", "신청 문구를 복사해 루비서플라이 카카오톡 채널로 보내 주세요. 신청자 이름, 연락처, 받으실 주소를 함께 적어 주시면 됩니다."),
-    ("확인, 입금 안내", "담당자가 재고와 금액을 확인하고 입금 계좌를 안내해 드립니다. 입금은 크루 대표 한 분이 한 번에 해 주세요."),
-    ("일괄 출고", "입금이 확인되면 강남 물류센터에서 검수한 뒤 한 곳으로 모아 보내 드립니다. {lead}."),
-    ("크루에 나누기", "받으신 제품은 크루 안에서 나눠 주세요. 품목과 맛별로 상자를 나눠 담아 보내 드립니다."),
+    ("확인, 결제 안내", "담당자가 재고와 금액을 확인하고 결제 방법을 안내해 드립니다. {pay}로, 크루 대표 한 분이 한 번에 결제해 주세요."),
+    ("일괄 출고", "결제가 확인되면 강남 물류센터에서 검수한 뒤 한 곳으로 모아 보내 드립니다. {lead}."),
+    ("크루에 나누기", "받으신 제품은 크루 안에서 나눠 주세요. 제품과 맛별로 나눠 담아 보내 드립니다."),
 ]
 
 GB_TERMS = [
-    "자전거 크루와 동호회가 구성원이 함께 쓰기 위해 모아 주문하는 공동구매입니다. 크루 합산 {min} 이상 주문에 공동구매가가 적용됩니다.",
-    "주문 한 건은 한 곳(크루 대표 또는 지정한 주소)으로 일괄 배송합니다({ship}).",
-    "공동구매로 받으신 제품은 크루 구성원이 직접 쓰기 위한 것으로, 다시 판매하실 수 없습니다.",
-    "매장을 운영하시는 사업자는 공동구매 대신 루비서플라이 거래처 조건으로 안내해 드립니다.",
-    "입금이 확인된 주문부터 출고합니다. 재고 상황에 따라 맛과 수량이 조정될 수 있으며, 이 경우 출고 전에 먼저 연락드립니다.",
+    "자전거 크루와 동호회가 구성원이 함께 쓰기 위해 모아 주문하는 공동구매입니다. 한 제품 이상이 최소 수량({mins})을 채우면 신청하실 수 있습니다.",
+    "공동구매가는 제품마다 그 제품의 합산 수량으로 정해집니다. 워터와 단백질 쉐이크는 맛을 섞어도 같은 제품으로 합산합니다.",
+    "최소 수량을 채운 제품과 함께 담는 다른 제품은 최소 수량에 못 미쳐도 1단계 공동구매가로 계산합니다.",
+    "표시된 가격은 부가세 포함 금액입니다. 주문 한 건은 한 곳(크루 대표 또는 지정한 주소)으로 일괄 배송합니다({ship}).",
+    "결제는 {pay}로 받습니다. 결제가 확인된 주문부터 출고합니다.",
+    "공동구매로 받으신 제품은 크루 구성원이 직접 쓰기 위한 것으로, 다시 판매하실 수 없습니다. 매장을 운영하시는 사업자는 루비서플라이 거래처 조건으로 안내해 드립니다.",
+    "재고 상황에 따라 맛과 수량이 조정될 수 있으며, 이 경우 출고 전에 먼저 연락드립니다.",
     "식품이라 포장을 뜯었거나 일부를 드신 제품은 교환과 반품이 어렵습니다. 받으신 날 수량과 파손 여부를 확인해 주세요.",
-    "공동구매가는 다른 할인, 적립금, 프로모션과 함께 적용되지 않습니다.",
-    "공동구매가와 조건은 시즌 중 바뀔 수 있으며, 바뀌는 경우 이 페이지에 먼저 알려 드립니다.",
+    "공동구매가는 다른 할인, 적립금, 프로모션과 함께 적용되지 않습니다. 가격과 조건은 바뀔 수 있으며, 바뀌는 경우 이 페이지에 먼저 알려 드립니다.",
 ]
 
 GB_FAQ = [
     ("몇 명부터 신청할 수 있나요?",
-     "인원 제한은 없습니다. 크루 합산 주문 금액이 {min} 이상이면 신청하실 수 있습니다."),
-    ("품목과 맛을 섞어서 주문해도 되나요?",
-     "됩니다. 품목과 맛을 자유롭게 섞어 담으시면 모두 합산해서 최소 주문 금액을 계산합니다."),
+     "인원 제한은 없습니다. 한 제품 이상이 최소 수량({mins})을 채우면 신청하실 수 있습니다."),
+    ("맛을 섞어서 주문해도 되나요?",
+     "됩니다. 워터 네 가지 맛, 단백질 쉐이크 두 가지 맛은 섞어 담아도 같은 제품으로 합산해 단계 가격을 정합니다. 에너지젤과 카페인110은 서로 다른 제품이라 따로 계산합니다."),
+    ("최소 수량을 채운 제품 말고 다른 제품도 함께 담을 수 있나요?",
+     "됩니다. 예를 들어 에너지젤 30팩에 워터 20통을 더하시면 워터는 최소 수량(50통)에 못 미쳐도 1단계 공동구매가로 계산합니다."),
     ("크루원마다 따로 결제할 수 있나요?",
-     "공동구매는 크루 대표 한 분이 한 번에 입금하시는 방식입니다. 크루 안에서 나눠 정산해 주세요."),
+     "공동구매는 크루 대표 한 분이 한 번에 결제하시는 방식입니다. {pay}로 결제하신 뒤 크루 안에서 나눠 정산해 주세요."),
     ("여러 곳으로 나눠 받을 수 있나요?",
-     "한 주문은 한 곳으로 일괄 배송합니다. 지역이 다른 크루라면 주소별로 나눠 각각 최소 주문 금액을 맞춰 신청해 주세요."),
+     "한 주문은 한 곳으로 일괄 배송합니다. 지역이 다른 크루라면 주소별로 나눠 각각 최소 수량을 맞춰 신청해 주세요."),
     ("카페인110은 하루에 몇 포까지 먹어도 되나요?",
      "커피나 에너지드링크 같은 다른 카페인과 합쳐 하루 3포 이내를 권장합니다. 카페인에 민감한 분은 무카페인 에너지젤을 함께 담아 주세요."),
     ("매장을 운영하고 있는데 공동구매로 들여도 되나요?",
      f"매장 판매용이라면 공동구매 대신 루비서플라이 거래처 조건으로 안내해 드립니다. {TEL} 또는 카카오톡 채널로 문의해 주세요."),
-    ("다음 공동구매는 언제인가요?",
-     "{period}입니다. 따로 마감일을 기다리지 않으셔도 됩니다."),
 ]
-
-
-def gb_fill(s, p):
-    return (s.replace("{min}", won(p["minOrder"])).replace("{ship}", p["shipping"]).replace("{lead}", p["leadDays"])
-            .replace("{period}", p["period"]))
-
-
-def gb_faq(p):
-    return [(q, gb_fill(ans, p)) for q, ans in GB_FAQ]
 
 
 def by_slug(p):
     return {x["slug"]: x for x in p["products"]}
 
 
+def tier_price(x, q):
+    """Unit price for a total quantity q of one product. Below the first tier the first-tier price applies."""
+    price = x["tiers"][0][1]
+    for mn, pr, _ in x["tiers"]:
+        if q >= mn:
+            price = pr
+    return price
+
+
+def mins_text(p):
+    groups = {}
+    for x in p["products"]:
+        key = f'{x["tiers"][0][0]}{x["unit"]}'
+        groups.setdefault(key, []).append(x["short"])
+    return ", ".join(f'{"·".join(v)} {k} 이상' for k, v in groups.items())
+
+
+def gb_fill(s, p):
+    return (s.replace("{mins}", mins_text(p)).replace("{ship}", p["shipping"]).replace("{lead}", p["leadDays"])
+            .replace("{period}", p["period"]).replace("{pay}", p["payment"]))
+
+
+def gb_faq(p):
+    return [(q, gb_fill(ans, p)) for q, ans in GB_FAQ]
+
+
 def kit_total(p, kit):
     ps = by_slug(p)
-    crew = sum(ps[s]["crew"] * n for s, n in kit["items"])
-    reg = sum(ps[s]["price"] * n for s, n in kit["items"])
-    return crew, reg
+    return sum(tier_price(ps[s], n) * n for s, n in kit["items"])
+
+
+def kit_ok(p, kit):
+    ps = by_slug(p)
+    return any(n >= ps[s]["tiers"][0][0] for s, n in kit["items"])
 
 
 def people(kit):
@@ -250,7 +267,11 @@ def people(kit):
 
 
 def max_pct(p):
-    return max(pct(x) for x in p["products"])
+    return max(t[2] for x in p["products"] for t in x["tiers"])
+
+
+def lowest(x):
+    return min(t[1] for t in x["tiers"])
 
 
 def n_options(p):
@@ -266,20 +287,22 @@ GB_TABS = [("overview", "개요"), ("products", "제품"), ("prices", "공동구
 def gb_hero(p):
     h = p["hero"]
     mosaic = "\n        ".join(plate(i, lazy=(n > 1)) for n, i in enumerate(h["imgs"]))
+    mins = sorted({(x["tiers"][0][0], x["unit"]) for x in p["products"]})
+    stat_min = " ".join(f'{n}<span class="cur" style="margin-left:4px">{u}</span>' for n, u in mins)
     return f"""<section id="overview" class="crew-hero">
     <div class="wrap">
       <div>
         <p class="eyebrow badge">{h["eyebrow"]} <b>{p["brand"]}</b></p>
         <h1>{p["title"]}<span class="sub">{p["titleKo"]}</span></h1>
-        <p class="price">공동구매가, 정상가보다 최대 {max_pct(p)}% 낮게<small>{p["period"]} · 크루 합산 {won(p["minOrder"])} 이상</small></p>
+        <p class="price">소비자가 대비 최대 {max_pct(p)}% 낮은 공동구매가<small>{p["period"]} · 수량에 따라 3단계 · 부가세 포함, {p["shipping"]}</small></p>
         <p class="desc">{h["desc"]}</p>
         <div class="acts">
           {btn("공동구매 신청하기", "#order", solid=True)}
           {btn("공동구매가 보기", "#prices")}
         </div>
         <div class="stats">
-          <div class="stat"><div class="v">{man(p["minOrder"])}</div><div class="k">크루 합산 최소 주문 금액</div></div>
-          <div class="stat"><div class="v">{len(p["products"])}<span class="cur" style="margin-left:4px">품목</span>{n_options(p)}<span class="cur" style="margin-left:4px">가지 맛</span></div><div class="k">맛을 섞어 담아도 합산</div></div>
+          <div class="stat"><div class="v">{stat_min}</div><div class="k">한 제품 이상 최소 수량</div></div>
+          <div class="stat"><div class="v">{max_pct(p)}<span class="cur" style="margin-left:4px">%</span></div><div class="k">3단계 최대 할인율</div></div>
           <div class="stat"><div class="v">1<span class="cur" style="margin-left:4px">곳</span></div><div class="k">한 곳으로 일괄 배송, {p["shipping"]}</div></div>
         </div>
       </div>
@@ -305,14 +328,15 @@ def gb_card(x):
     href = x.get("href")
     tag, attrs = ("a", f' href="{a(href)}"{ext(href)} data-ga="product-{a(x["slug"])}"') if href else ("div", "")
     go = '\n        <span class="go">제품 자세히 보기</span>' if href else ""
+    t0 = x["tiers"][0]
     return f"""<{tag} class="card"{attrs}>
         {plate(x["img"], "plate sq")}
         <p class="eyebrow">{x["when"]}</p>
         <h3>{x["ko"]}<span class="sub" style="font-size:14px;line-height:20px;letter-spacing:-0.3px">{x["name"]}</span></h3>
-        <p class="pk">{x["pack"]}</p>{opts}
+        <p class="pk">{x["pack"]} · {t0[0]}{x["unit"]} 이상부터</p>{opts}
         <p>{x["desc"]}</p>
         <div class="tags">{tags}</div>
-        <p class="cp"><span>공동구매가</span><span><s>{won(x["price"])}</s><b>{won(x["crew"])}</b></span></p>{go}
+        <p class="cp"><span>1{x["unit"]} 공동구매가</span><span><b>{won(lowest(x))}</b><s style="text-decoration:none;margin:0 0 0 6px">부터, 최대 {x["tiers"][-1][2]}%</s></span></p>{go}
       </{tag}>"""
 
 
@@ -321,8 +345,8 @@ def gb_products(p):
     return f"""<section id="products" class="wrap sec">
     <div class="hd">
       <p class="eyebrow">Products</p>
-      <h2 class="title">Before, During, After<span class="sub">출발 전부터 라이딩 뒤까지, {len(p["products"])}가지 품목</span></h2>
-      <p class="desc">요헤미티 라인업은 라이딩의 흐름을 따라 짜여 있습니다. 출발 전과 라이딩 중의 수분은 워터, 에너지는 에너지젤, 후반 집중력은 카페인110, 회복은 단백질 쉐이크가 맡습니다.</p>
+      <h2 class="title">Before, During, After<span class="sub">출발 전부터 라이딩 뒤까지, {len(p["products"])}가지 제품</span></h2>
+      <p class="desc">요헤미티 라인업은 라이딩의 흐름을 따라 짜여 있습니다. 라이딩 중의 에너지는 에너지젤, 후반 집중력은 카페인110, 회복은 단백질 쉐이크, 수분은 워터가 맡습니다.</p>
     </div>
     <div class="cards four">
       {cards}
@@ -334,10 +358,11 @@ def gb_rows(p):
     rows = []
     for x in p["products"]:
         name = f'<a href="{a(x["href"])}"{ext(x["href"])}>{x["ko"]}</a>' if x.get("href") else x["ko"]
-        opts = f'<span class="ko">{", ".join(x["options"])}</span>' if x["options"] else f'<span class="ko">{x["name"]}</span>'
-        per = x["crew"] // x["per"]
-        rows.append(f'<tr><th scope="row">{name}{opts}</th><td>{x["pack"]}</td><td><s>{won(x["price"])}</s></td>'
-                    f'<td class="c">{won(x["crew"])}<span class="off">{pct(x)}% 낮게</span></td><td>{x["perUnit"]}당 약 {won(per)}</td></tr>')
+        sub = f'{x["pack"]}' + (f' · {", ".join(x["options"])}' if x["options"] else "")
+        cells = "".join(
+            f'<td class="c"><span class="mn">{mn}{x["unit"]} 이상</span>{won(pr)}<span class="off">{off}% · {x["perUnit"]}당 {won(round(pr / x["per"]))}</span></td>'
+            for mn, pr, off in x["tiers"])
+        rows.append(f'<tr><th scope="row">{name}<span class="ko">{sub}</span></th>{cells}</tr>')
     return "\n          ".join(rows)
 
 
@@ -346,18 +371,18 @@ def gb_prices(p):
     <div class="wrap sec">
       <div class="hd">
         <p class="eyebrow">Crew Price</p>
-        <h2 class="title">Crew Price<span class="sub">품목별 공동구매가</span></h2>
-        <p class="desc">정상가는 요헤미티 공식 판매가입니다. 공동구매가는 크루 합산 {won(p["minOrder"])} 이상 주문에 적용되고, 품목과 맛을 섞어 담아도 모두 합산합니다.</p>
+        <h2 class="title">Crew Price<span class="sub">요헤미티 시크릿 공구 혜택</span></h2>
+        <p class="desc">제품마다 합산 수량에 따라 세 단계의 공동구매가가 적용됩니다. 한 제품 이상이 최소 수량을 채우면 신청하실 수 있고, 함께 담는 다른 제품은 1단계 가격으로 계산합니다.</p>
       </div>
-      <div class="geo promo-table price-table">
+      <div class="geo promo-table price-table tiers">
         <table>
-          <thead><tr><th scope="col">품목</th><th scope="col">구성</th><th scope="col">정상가</th><th scope="col">공동구매가</th><th scope="col">1회분</th></tr></thead>
+          <thead><tr><th scope="col">제품</th><th scope="col">1단계</th><th scope="col">2단계</th><th scope="col">3단계</th></tr></thead>
           <tbody>
           {gb_rows(p)}
           </tbody>
         </table>
       </div>
-      <p class="gnote">가격은 부가세 포함입니다. {p["shipping"]}, 한 곳으로 일괄 배송합니다. 1회분 가격은 공동구매가를 정제나 포 수로 나눈 값입니다.</p>
+      <p class="gnote">가격은 1{p["products"][0]["unit"]}(워터는 1통) 기준, 부가세 포함 금액입니다. 할인율은 소비자가 대비입니다. {p["shipping"]}, {p["payment"]}. 워터와 단백질 쉐이크는 맛을 섞어도 합산합니다.</p>
     </div>
   </section>"""
 
@@ -384,14 +409,16 @@ def gb_kits(p):
     ps = by_slug(p)
     out = []
     for k in p["kits"]:
-        crew, reg = kit_total(p, k)
-        lis = "".join(f'<li>{ps[s]["ko"]}<span>{n}{ps[s]["unit"]}</span></li>' for s, n in k["items"])
+        total = kit_total(p, k)
+        lis = "".join(f'<li>{ps[s]["ko"]}<span>{n}{ps[s]["unit"]} × {won(tier_price(ps[s], n))}</span></li>' for s, n in k["items"])
         data = a(json.dumps({s: n for s, n in k["items"]}, ensure_ascii=False))
+        per = people(k)
+        each = f'<p class="kit-save">한 사람당 약 {won(int(round(total / int(per), -2)))}</p>' if per else ""
         out.append(f"""<div class="pkg"><p class="eyebrow">{k["eyebrow"]}</p><h3>{k["t"]}</h3><p>{k["p"]}</p>
           <ul class="kit-items">{lis}</ul>
-          <p class="kit-sum"><span>공동구매가</span>{won(crew)}</p>
-          <p class="kit-save">정상가보다 {won(reg - crew)} 낮게</p>
-          <a class="link" href="#order" data-kit="{data}" data-people="{people(k)}" data-kit-name="{a(k["eyebrow"])}">이 구성으로 신청서 채우기</a></div>""")
+          <p class="kit-sum"><span>공동구매가 합계</span>{won(total)}</p>
+          {each}
+          <a class="link" href="#order" data-kit="{data}" data-people="{per}" data-kit-name="{a(k["eyebrow"])}">이 구성으로 신청서 채우기</a></div>""")
     items = "\n        ".join(out)
     return f"""<section id="kits" class="tint">
     <div class="wrap sec">
@@ -414,8 +441,8 @@ def gb_form_rows(p):
             name = f'{x["ko"]} {o}'.strip()
             sku = f'{x["slug"]}-{o}' if o else x["slug"]
             label = f'{name} 수량({x["unit"]})'
-            rows.append(f'<tr data-sku="{a(sku)}" data-product="{a(x["slug"])}" data-price="{x["crew"]}" data-list="{x["price"]}" data-name="{a(name)}" data-unit="{a(x["unit"])}">'
-                        f'<th scope="row">{x["ko"]}<span class="ko">{o or x["pack"]}</span></th><td>{won(x["crew"])}</td>'
+            rows.append(f'<tr data-sku="{a(sku)}" data-product="{a(x["slug"])}" data-name="{a(name)}" data-unit="{a(x["unit"])}">'
+                        f'<th scope="row">{x["ko"]}<span class="ko">{o or x["pack"]}</span></th><td class="p">{won(x["tiers"][0][1])}</td>'
                         f'<td class="q"><input type="number" inputmode="numeric" min="0" step="1" placeholder="0" aria-label="{a(label)}"></td><td class="s"></td></tr>')
     return "\n              ".join(rows)
 
@@ -425,7 +452,13 @@ def gb_template(p):
     for x in p["products"]:
         for o in (x["options"] or [""]):
             lines.append(f'· {x["ko"]} {o}'.replace("  ", " ").rstrip() + f' ({x["unit"]}): ')
-    return "\n".join([f'[{p["titleKo"]} 신청]', "크루 이름: ", "크루 인원: ", "신청자 이름, 연락처: ", "받으실 주소: ", "", "주문 품목"] + lines)
+    return "\n".join([f'[{p["titleKo"]} 신청]', "크루 이름: ", "크루 인원: ", "신청자 이름, 연락처: ", "받으실 주소: ",
+                      "결제 방법(카드 / 계좌 입금): ", "", "주문 제품"] + lines)
+
+
+def gb_config(p):
+    return a(json.dumps([{"slug": x["slug"], "ko": x["ko"], "short": x["short"], "unit": x["unit"], "tiers": x["tiers"]}
+                         for x in p["products"]], ensure_ascii=False))
 
 
 def gb_order(p):
@@ -439,28 +472,28 @@ def gb_order(p):
     <ol class="olist three">
         {steps}
     </ol>
-    <form class="ob" data-order data-min="{p["minOrder"]}" data-title="{a(p["titleKo"])} 신청" aria-label="{a(p["titleKo"])} 신청서">
+    <form class="ob" data-order data-products="{gb_config(p)}" data-title="{a(p["titleKo"])} 신청" aria-label="{a(p["titleKo"])} 신청서">
       <div>
         <div class="ob-fields">
           <label>크루 이름<input name="crew" autocomplete="organization" placeholder="예: 반포 새벽 라이딩"></label>
-          <label>크루 인원<input name="people" type="number" inputmode="numeric" min="1" placeholder="예: 12"></label>
+          <label>크루 인원<input name="people" type="number" inputmode="numeric" min="1" placeholder="예: 30"></label>
         </div>
         <table>
-          <thead><tr><th scope="col">품목</th><th scope="col">공동구매가</th><th scope="col">수량</th><th scope="col">금액</th></tr></thead>
+          <thead><tr><th scope="col">제품</th><th scope="col">단가</th><th scope="col">수량</th><th scope="col">금액</th></tr></thead>
           <tbody>
               {gb_form_rows(p)}
           </tbody>
         </table>
+        <p class="ob-note">단가는 제품별 합산 수량에 맞춰 바뀝니다. 수량을 넣기 전에는 1단계 가격이 보입니다.</p>
       </div>
       <div class="ob-side" aria-live="polite">
         <p class="eyebrow">신청 내용</p>
+        <ul class="ob-tiers" data-o="tiers"></ul>
         <dl>
           <div><dt>담은 수량</dt><dd data-o="count">0개</dd></div>
-          <div><dt>정상가 합계</dt><dd data-o="list">0원</dd></div>
-          <div class="save"><dt>공동구매 할인</dt><dd data-o="save">0원</dd></div>
           <div class="sum"><dt>공동구매가 합계</dt><dd data-o="sum">0원</dd></div>
         </dl>
-        <p class="ob-state">크루 합산 {won(p["minOrder"])} 이상부터 신청하실 수 있습니다.</p>
+        <p class="ob-state">한 제품 이상 최소 수량({mins_text(p)})부터 신청하실 수 있습니다.</p>
         <label class="eyebrow" style="display:block;margin-top:20px" for="ob-msg">카카오톡으로 보낼 신청 문구</label>
         <textarea id="ob-msg" readonly style="margin-top:8px">{a(gb_template(p))}</textarea>
         <div class="acts">
@@ -468,7 +501,7 @@ def gb_order(p):
           {btn("카카오톡으로 신청", KAKAO, solid=True, consult=True, extra=" data-kakao")}
         </div>
         <p class="ob-copied" aria-live="polite"></p>
-        <p class="ob-note">이 페이지에 넣은 내용은 어디에도 저장되거나 전송되지 않습니다. 복사한 문구를 카카오톡 채널 대화창에 붙여 넣어 보내 주세요.</p>
+        <p class="ob-note">부가세 포함, {p["shipping"]}. 이 페이지에 넣은 내용은 어디에도 저장되거나 전송되지 않습니다. 복사한 문구를 카카오톡 채널 대화창에 붙여 넣어 보내 주세요.</p>
       </div>
     </form>
   </section>"""
@@ -507,8 +540,9 @@ def gb_ld(p):
     products = [{
         "@type": "Product", "name": x["ko"], "alternateName": x["name"], "description": x["desc"],
         "image": absu(x["img"]["src"]), "brand": {"@type": "Brand", "name": p["brand"], "alternateName": p["brandKo"]},
-        "offers": {"@type": "Offer", "price": x["crew"], "priceCurrency": "KRW", "url": u + "#prices",
-                   "availability": "https://schema.org/InStock", "seller": {"@id": ORG["@id"]}},
+        "offers": {"@type": "AggregateOffer", "lowPrice": lowest(x), "highPrice": x["tiers"][0][1], "offerCount": len(x["tiers"]),
+                   "priceCurrency": "KRW", "url": u + "#prices", "availability": "https://schema.org/InStock",
+                   "seller": {"@id": ORG["@id"]}},
     } for x in p["products"]]
     return {"@context": "https://schema.org", "@graph": [
         {"@type": "WebPage", "@id": u + "#webpage", "url": u, "name": p["seo"]["title"], "description": p["seo"]["description"],
@@ -518,7 +552,7 @@ def gb_ld(p):
             {"@type": "ListItem", "position": 1, "name": "Rubi Supply", "item": SUPPLY},
             {"@type": "ListItem", "position": 2, "name": "Crew Support", "item": SITE + "/"},
             {"@type": "ListItem", "position": 3, "name": p["titleKo"], "item": u}]},
-        {"@type": "ItemList", "@id": u + "#products", "name": p["titleKo"] + " 품목",
+        {"@type": "ItemList", "@id": u + "#products", "name": p["titleKo"] + " 제품",
          "itemListElement": [{"@type": "ListItem", "position": i, "item": pr} for i, pr in enumerate(products, 1)]},
         {"@type": "FAQPage", "@id": u + "#faq", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": ans}} for q, ans in gb_faq(p)]},
@@ -530,11 +564,11 @@ def render_group_order(p):
     seo = p["seo"]
     robots = "index,follow,max-image-preview:large" if indexable(p) else "noindex,follow"
     tabs = "\n      ".join(f'<a href="#{sid}"{" class=\"on\"" if sid == "overview" else ""}>{label}</a>' for sid, label in GB_TABS)
-    sample = sample_band("지금 보이는 공동구매가, 최소 주문 금액, 배송 조건은 화면 구성을 보여드리기 위한 예시입니다. 실제 조건이 아닙니다.") if p.get("sample") else ""
+    sample = sample_band("지금 보이는 공동구매가와 조건은 화면 구성을 보여드리기 위한 예시입니다. 실제 조건이 아닙니다.") if p.get("sample") else ""
     closed = "" if p.get("active") else sample_band("지금은 공동구매 신청을 받지 않습니다. 다음 일정은 카카오톡 채널과 인스타그램으로 알려 드립니다.")
     body = "\n\n  ".join([gb_hero(p), gb_band(p), gb_products(p), gb_prices(p), gb_guide(p), gb_kits(p), gb_order(p),
                           gb_terms(p), gb_faq_sec(p),
-                          contact_sec(f'{p["titleKo"]} 문의', "신청 전에 궁금한 점이 있으면 편하게 물어 보세요. 크루 인원과 라이딩 일정에 맞춰 품목과 수량을 함께 정해 드립니다.")])
+                          contact_sec(f'{p["titleKo"]} 문의', "신청 전에 궁금한 점이 있으면 편하게 물어 보세요. 크루 인원과 라이딩 일정에 맞춰 제품과 수량을 함께 정해 드립니다.")])
     lead = "\n  ".join(x for x in [sample, closed] if x)
     return f"""{head(seo["title"], seo["description"], url(p), seo["ogTitle"], seo["og"], p["hero"]["og"], robots, gb_ld(p))}
 <body data-model="{a(p["slug"])}" style="--accent:{a(p.get("accent", "#5b5d63"))}">
@@ -573,7 +607,7 @@ HUB = {
 }
 
 HUB_STEPS = [
-    ("프로그램 고르기", "지금 열려 있는 크루 서포트 프로그램을 고릅니다. 프로그램마다 대상 품목과 공동구매가, 최소 주문 금액이 정해져 있습니다."),
+    ("프로그램 고르기", "지금 열려 있는 크루 서포트 프로그램을 고릅니다. 프로그램마다 대상 제품과 공동구매가, 최소 수량이 정해져 있습니다."),
     ("크루 단위로 모으기", "크루 안에서 필요한 수량을 모아 한 번에 신청합니다. 신청은 카카오톡 채널로 받습니다."),
     ("한 곳으로 받기", "입금이 확인되면 강남 물류센터에서 검수해 크루가 정한 한 곳으로 모아 보내 드립니다."),
 ]
@@ -588,7 +622,7 @@ def hub_card(p):
         <p class="eyebrow">{p["brand"]} · {c["eyebrow"]}</p>
         <h3>{p["titleKo"]}{state}</h3>
         <p>{c["desc"]}</p>
-        <p class="pk" style="margin-top:12px;font-size:13px;color:var(--muted)">{p["period"]} · 크루 합산 {won(p["minOrder"])} 이상 · 최대 {max_pct(p)}% 낮게</p>
+        <p class="pk" style="margin-top:12px;font-size:13px;color:var(--muted)">{p["period"]} · {mins_text(p)} · 최대 {max_pct(p)}%</p>
         <span class="go">프로그램 보기</span>
         </div>
       </a>"""
