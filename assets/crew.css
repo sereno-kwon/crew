@@ -140,3 +140,9 @@
 .ob-result.err{color:#b0303f}
 .ob-done{background:var(--bg);border-top:2px solid var(--accent);padding:18px 16px;margin-top:16px}
 .ob-done b{display:block;font-weight:400;font-size:22px;letter-spacing:-0.5px;margin:4px 0 8px;font-variant-numeric:tabular-nums}
+
+/* 제품 카드: 설명 길이가 달라도 공동구매가 줄과 '제품 자세히 보기' 줄이 같은 높이에 오도록 아래로 붙임 */
+.cards.four .card{display:flex;flex-direction:column}
+.cards.four .card .cp{margin-top:auto;padding-top:12px}
+.cards.four .card .tags{margin-bottom:16px}
+.cards.four .card .go{align-self:flex-start}
