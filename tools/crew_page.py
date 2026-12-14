@@ -282,7 +282,7 @@ def n_options(p):
 
 # ---------------------------------------------------------------- group order sections
 
-GB_TABS = [("overview", "개요"), ("products", "제품"), ("prices", "공동구매가"), ("guide", "보급 가이드"),
+GB_TABS = [("overview", "개요"), ("products", "제품"), ("prices", "공동구매가"),
            ("kits", "구성 예"), ("order", "신청하기"), ("terms", "유의사항"), ("faq", "자주 묻는 질문")]
 
 
@@ -389,24 +389,6 @@ def gb_prices(p):
   </section>"""
 
 
-def gb_guide(p):
-    items = "\n        ".join(f'<li><p class="n">{i:02d}</p><h3>{g["t"]}</h3><p>{g["p"]}</p></li>' for i, g in enumerate(p["guide"], 1))
-    return f"""<section id="guide" class="wrap sec">
-    <div class="statement" style="align-items:start">
-      <div class="hd" style="margin:0">
-        <p class="eyebrow">Ride Fuel</p>
-        <h2 class="title">Ride Fuel<span class="sub">크루 라이딩 보급 가이드</span></h2>
-      </div>
-      <div>
-        <p class="desc muted">함께 달리는 날에는 보급도 함께 맞추면 편합니다. 그룹 라이딩 기준으로 언제 무엇을 먹고 마시면 좋은지 정리했습니다. 체질과 날씨, 코스에 맞춰 조절해 주세요.</p>
-      </div>
-    </div>
-    <ol class="olist" style="margin-top:48px">
-        {items}
-    </ol>
-  </section>"""
-
-
 def gb_kits(p):
     ps = by_slug(p)
     out = []
@@ -422,7 +404,7 @@ def gb_kits(p):
           {each}
           <a class="link" href="#order" data-kit="{data}" data-people="{per}" data-kit-name="{a(k["eyebrow"])}">이 구성으로 신청서 채우기</a></div>""")
     items = "\n        ".join(out)
-    return f"""<section id="kits" class="tint">
+    return f"""<section id="kits">
     <div class="wrap sec">
       <div class="hd">
         <p class="eyebrow">Crew Kits</p>
@@ -465,7 +447,8 @@ def gb_config(p):
 
 def gb_order(p):
     steps = "\n        ".join(f'<li><p class="n">{i:02d}</p><h3>{t}</h3><p>{gb_fill(d, p)}</p></li>' for i, (t, d) in enumerate(GB_STEPS, 1))
-    return f"""<section id="order" class="wrap sec">
+    return f"""<section id="order" class="tint">
+    <div class="wrap sec">
     <div class="hd">
       <p class="eyebrow">How to Order</p>
       <h2 class="title">How to Order<span class="sub">공동구매 신청 방법</span></h2>
@@ -506,12 +489,13 @@ def gb_order(p):
         <p class="ob-note">부가세 포함, {p["shipping"]}, 결제는 {p["payment"]}로만 받습니다. 이 페이지에 넣은 내용은 어디에도 저장되거나 전송되지 않습니다. 복사한 문구를 카카오톡 채널 대화창에 붙여 넣어 보내 주세요.</p>
       </div>
     </form>
+    </div>
   </section>"""
 
 
 def gb_terms(p):
     items = "\n      ".join(f"<li>{gb_fill(t, p)}</li>" for t in GB_TERMS)
-    return f"""<section id="terms" class="tint">
+    return f"""<section id="terms">
     <div class="wrap sec">
       <div class="hd">
         <p class="eyebrow">Terms</p>
@@ -526,7 +510,7 @@ def gb_terms(p):
 
 def gb_faq_sec(p):
     items = "\n      ".join(f'<details><summary>{q}</summary><div class="body">{ans}</div></details>' for q, ans in gb_faq(p))
-    return f"""<section id="faq" class="wrap sec">
+    return f"""<section id="faq" class="wrap sec" style="padding-top:0">
     <div class="hd">
       <p class="eyebrow">Before you ask</p>
       <h2 class="title">FAQ<span class="sub">자주 묻는 질문</span></h2>
@@ -568,7 +552,7 @@ def render_group_order(p):
     tabs = "\n      ".join(f'<a href="#{sid}"{" class=\"on\"" if sid == "overview" else ""}>{label}</a>' for sid, label in GB_TABS)
     sample = sample_band("지금 보이는 공동구매가와 조건은 화면 구성을 보여드리기 위한 예시입니다. 실제 조건이 아닙니다.") if p.get("sample") else ""
     closed = "" if p.get("active") else sample_band("지금은 공동구매 신청을 받지 않습니다. 다음 일정은 카카오톡 채널과 인스타그램으로 알려 드립니다.")
-    body = "\n\n  ".join([gb_hero(p), gb_band(p), gb_products(p), gb_prices(p), gb_guide(p), gb_kits(p), gb_order(p),
+    body = "\n\n  ".join([gb_hero(p), gb_band(p), gb_products(p), gb_prices(p), gb_kits(p), gb_order(p),
                           gb_terms(p), gb_faq_sec(p),
                           contact_sec(f'{p["titleKo"]} 문의', "신청 전에 궁금한 점이 있으면 편하게 물어 보세요. 크루 인원과 라이딩 일정에 맞춰 제품과 수량을 함께 정해 드립니다.")])
     lead = "\n  ".join(x for x in [sample, closed] if x)
