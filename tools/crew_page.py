@@ -1,0 +1,721 @@
+# -*- coding: utf-8 -*-
+"""Page templates for crew.rubisupply.com (루비서플라이 크루 서포트).
+
+자전거 크루와 동호회가 루비서플라이에 직접 신청하는 크루 서포트 프로그램 사이트입니다.
+첫 프로그램은 요헤미티 크루 공동구매(/yohemite/)입니다.
+
+- 모양과 서체는 promo.rubisupply.com, bike.rubiworkshop.com 의 assets/site.css, site.js 를 그대로 쓰고,
+  크루 서포트에만 필요한 모양은 assets/crew.css, 신청서 계산은 assets/crew.js 에 있습니다.
+- 프로그램마다 data/programs/<slug>.json 하나가 원본입니다. 첫 화면(index.html)의 프로그램 카드는
+  그 JSON 들에서 자동으로 만듭니다.
+- 공동구매 페이지의 신청 방법, 유의사항, 자주 묻는 질문 문구는 이 파일의 GB_STEPS, GB_TERMS, GB_FAQ 에 있습니다.
+"""
+import hashlib
+import html
+import json
+import pathlib
+
+SITE = "https://crew.rubisupply.com"
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+TEL = "02-516-8465"
+KAKAO = "https://pf.kakao.com/_NFnBj/chat"
+SUPPLY = "https://rubisupply.com/"
+INSTA = "https://www.instagram.com/rubi.supply/"
+
+ORG = {
+    "@type": "Organization", "@id": "https://rubisupply.com/#org", "name": "루비서플라이", "alternateName": "Rubi Supply",
+    "url": SUPPLY, "telephone": TEL, "slogan": "Your Business Peloton",
+    "parentOrganization": {"@type": "Organization", "name": "루비컴퍼니", "alternateName": "Rubi Company"},
+    "sameAs": [INSTA],
+}
+
+
+# ---------------------------------------------------------------- helpers (promo tools/promo_page.py 와 같음)
+
+def a(s):
+    return html.escape(str(s), quote=True)
+
+
+def absu(src):
+    return SITE + src if src.startswith("/") else src
+
+
+def img(i, lazy=True):
+    if not i:
+        return ""
+    wh = f' width="{i["w"]}" height="{i["h"]}"' if i.get("w") and i.get("h") else ""
+    style = f' style="object-position:{a(i["pos"])}"' if i.get("pos") else ""
+    load = ' loading="lazy" decoding="async"' if lazy else ' fetchpriority="high"'
+    ref = ' referrerpolicy="no-referrer"' if i["src"].startswith("http") else ""
+    return f'<img src="{a(i["src"])}" alt="{a(i.get("alt", ""))}"{wh}{style}{load}{ref}>'
+
+
+def plate(i, cls="plate", lazy=True):
+    return f'<figure class="{cls}">{img(i, lazy)}</figure>'
+
+
+def ext(href):
+    return ' target="_blank" rel="noopener"' if str(href).startswith("http") else ""
+
+
+def btn(label, href, solid=False, consult=False, extra=""):
+    cls = "btn solid" if solid else "btn"
+    dc = " data-consult" if consult else ""
+    return f'<a class="{cls}" href="{a(href)}"{dc}{ext(href)}{extra}>{label}</a>'
+
+
+def asset(path):
+    """Shared asset URL with a content hash, so a changed file is not served stale from cache."""
+    return f"{path}?v={hashlib.sha1((ROOT / path.lstrip('/')).read_bytes()).hexdigest()[:8]}"
+
+
+def won(n):
+    return f"{n:,}원"
+
+
+def man(n):
+    return f"{n // 10000:,}만원" if n % 10000 == 0 else won(n)
+
+
+def pct(p):
+    """Discount of the crew price against the regular price, rounded down to a whole percent."""
+    return (p["price"] - p["crew"]) * 100 // p["price"]
+
+
+def indexable(p):
+    return bool(p.get("active")) and not p.get("sample")
+
+
+def url(p):
+    return f"{SITE}/{p['slug']}/"
+
+
+# ---------------------------------------------------------------- shared chrome
+
+def head(title, desc, canonical, og_title, og_desc, og_img, robots, ld, css_extra=True):
+    return f"""<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- 이 파일은 tools/build.py 가 data/programs/*.json 으로 만듭니다. 직접 고치지 말고 JSON을 고친 뒤 빌드하세요. -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{a(title)}</title>
+<meta name="description" content="{a(desc)}">
+<link rel="canonical" href="{canonical}">
+<meta name="robots" content="{robots}">
+<meta name="theme-color" content="#fafaf9">
+<!-- 네이버 서치어드바이저, 구글 서치 콘솔 소유 확인 메타 태그는 이 자리에 붙여 넣습니다 (tools/crew_page.py head) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="루비서플라이 크루 서포트">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="{canonical}">
+<meta property="og:title" content="{a(og_title)}">
+<meta property="og:description" content="{a(og_desc)}">
+<meta property="og:image" content="{a(absu(og_img["src"]))}">
+<meta property="og:image:width" content="{og_img["w"]}">
+<meta property="og:image:height" content="{og_img["h"]}">
+<meta property="og:image:alt" content="{a(og_img["alt"])}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{a(og_title)}">
+<meta name="twitter:description" content="{a(og_desc)}">
+<meta name="twitter:image" content="{a(absu(og_img["src"]))}">
+<script type="application/ld+json">
+{json.dumps(ld, ensure_ascii=False, indent=1)}
+</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="{asset("/assets/site.css")}">
+<link rel="stylesheet" href="{asset("/assets/crew.css")}">
+</head>"""
+
+
+def topbar(current):
+    here = ' aria-current="page"'
+    return f"""<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="루비서플라이 크루 서포트">
+      <span class="logo-word">Rubi Supply</span>
+      <span class="logo-sub">Crew Support</span>
+    </a>
+    <nav class="gnav-top" aria-label="사이트">
+      <a href="/"{here if current == "home" else ""}>크루 서포트</a>
+      <a href="/yohemite/"{here if current == "yohemite" else ""}>요헤미티 공동구매</a>
+      <a href="{KAKAO}" class="opt" target="_blank" rel="noopener">카카오톡 문의</a>
+    </nav>
+  </div>
+</header>"""
+
+
+def footer():
+    return f"""<footer>
+  <div class="wrap">
+    <div><p class="eyebrow">루비서플라이 크루 서포트</p><p>Your Business Peloton</p><p class="muted" style="font-size:13px;margin-top:6px">함께 가면 더 멀리, 더 오래 갑니다.</p></div>
+    <div><p class="eyebrow">문의</p><p style="user-select:all">{TEL}</p><p><a href="{KAKAO}" target="_blank" rel="noopener">카카오톡 채널</a></p></div>
+    <div><p class="eyebrow">Rubi Supply</p><p><a href="{SUPPLY}" target="_blank" rel="noopener">rubisupply.com</a></p><p><a href="{INSTA}" target="_blank" rel="noopener">@rubi.supply</a></p></div>
+    <div class="copy">Rubi Supply · Rubi Company</div>
+  </div>
+</footer>"""
+
+
+def sample_band(text):
+    return f"""<div class="band" style="background:#b0303f">
+    <div class="wrap">
+      <p>{text}</p>
+    </div>
+  </div>"""
+
+
+def contact_sec(sub, desc):
+    return f"""<section id="contact" class="tint">
+    <div class="wrap sec">
+      <div class="hd">
+        <p class="eyebrow">Contact</p>
+        <h2 class="title">Ride with Us<span class="sub">{sub}</span></h2>
+        <p class="desc">{desc}</p>
+      </div>
+      <div class="contact">
+        <div><p class="eyebrow">KakaoTalk</p><h3>카카오톡 채널</h3><p>루비서플라이 카카오톡 채널에서 신청과 문의를 함께 받습니다.</p><a class="link" href="{KAKAO}" target="_blank" rel="noopener" data-consult>카카오톡 채널 열기</a></div>
+        <div><p class="eyebrow">Call</p><h3>전화 {TEL}</h3><p>평일 업무 시간에 담당자가 받습니다.</p><a class="link" href="tel:{TEL.replace("-", "")}">전화 걸기</a></div>
+        <div><p class="eyebrow">Instagram</p><h3>@rubi.supply</h3><p>크루 서포트 소식과 새 프로그램은 인스타그램에서 먼저 알려 드립니다.</p><a class="link" href="{INSTA}" target="_blank" rel="noopener">인스타그램 보기</a></div>
+      </div>
+    </div>
+  </section>"""
+
+
+# ---------------------------------------------------------------- group order (공동구매) fixed copy
+
+GB_STEPS = [
+    ("수량 담기", "아래 신청서에 크루 이름과 품목별 수량을 넣습니다. 구성 예를 눌러 시작하셔도 됩니다. 합계와 최소 주문 금액 충족 여부가 바로 계산됩니다."),
+    ("카카오톡으로 보내기", "신청 문구를 복사해 루비서플라이 카카오톡 채널로 보내 주세요. 신청자 이름, 연락처, 받으실 주소를 함께 적어 주시면 됩니다."),
+    ("확인, 입금 안내", "담당자가 재고와 금액을 확인하고 입금 계좌를 안내해 드립니다. 입금은 크루 대표 한 분이 한 번에 해 주세요."),
+    ("일괄 출고", "입금이 확인되면 강남 물류센터에서 검수한 뒤 한 곳으로 모아 보내 드립니다. {lead}."),
+    ("크루에 나누기", "받으신 제품은 크루 안에서 나눠 주세요. 품목과 맛별로 상자를 나눠 담아 보내 드립니다."),
+]
+
+GB_TERMS = [
+    "자전거 크루와 동호회가 구성원이 함께 쓰기 위해 모아 주문하는 공동구매입니다. 크루 합산 {min} 이상 주문에 공동구매가가 적용됩니다.",
+    "주문 한 건은 한 곳(크루 대표 또는 지정한 주소)으로 일괄 배송합니다({ship}).",
+    "공동구매로 받으신 제품은 크루 구성원이 직접 쓰기 위한 것으로, 다시 판매하실 수 없습니다.",
+    "매장을 운영하시는 사업자는 공동구매 대신 루비서플라이 거래처 조건으로 안내해 드립니다.",
+    "입금이 확인된 주문부터 출고합니다. 재고 상황에 따라 맛과 수량이 조정될 수 있으며, 이 경우 출고 전에 먼저 연락드립니다.",
+    "식품이라 포장을 뜯었거나 일부를 드신 제품은 교환과 반품이 어렵습니다. 받으신 날 수량과 파손 여부를 확인해 주세요.",
+    "공동구매가는 다른 할인, 적립금, 프로모션과 함께 적용되지 않습니다.",
+    "공동구매가와 조건은 시즌 중 바뀔 수 있으며, 바뀌는 경우 이 페이지에 먼저 알려 드립니다.",
+]
+
+GB_FAQ = [
+    ("몇 명부터 신청할 수 있나요?",
+     "인원 제한은 없습니다. 크루 합산 주문 금액이 {min} 이상이면 신청하실 수 있습니다."),
+    ("품목과 맛을 섞어서 주문해도 되나요?",
+     "됩니다. 품목과 맛을 자유롭게 섞어 담으시면 모두 합산해서 최소 주문 금액을 계산합니다."),
+    ("크루원마다 따로 결제할 수 있나요?",
+     "공동구매는 크루 대표 한 분이 한 번에 입금하시는 방식입니다. 크루 안에서 나눠 정산해 주세요."),
+    ("여러 곳으로 나눠 받을 수 있나요?",
+     "한 주문은 한 곳으로 일괄 배송합니다. 지역이 다른 크루라면 주소별로 나눠 각각 최소 주문 금액을 맞춰 신청해 주세요."),
+    ("카페인110은 하루에 몇 포까지 먹어도 되나요?",
+     "커피나 에너지드링크 같은 다른 카페인과 합쳐 하루 3포 이내를 권장합니다. 카페인에 민감한 분은 무카페인 에너지젤을 함께 담아 주세요."),
+    ("매장을 운영하고 있는데 공동구매로 들여도 되나요?",
+     f"매장 판매용이라면 공동구매 대신 루비서플라이 거래처 조건으로 안내해 드립니다. {TEL} 또는 카카오톡 채널로 문의해 주세요."),
+    ("다음 공동구매는 언제인가요?",
+     "{period}입니다. 따로 마감일을 기다리지 않으셔도 됩니다."),
+]
+
+
+def gb_fill(s, p):
+    return (s.replace("{min}", won(p["minOrder"])).replace("{ship}", p["shipping"]).replace("{lead}", p["leadDays"])
+            .replace("{period}", p["period"]))
+
+
+def gb_faq(p):
+    return [(q, gb_fill(ans, p)) for q, ans in GB_FAQ]
+
+
+def by_slug(p):
+    return {x["slug"]: x for x in p["products"]}
+
+
+def kit_total(p, kit):
+    ps = by_slug(p)
+    crew = sum(ps[s]["crew"] * n for s, n in kit["items"])
+    reg = sum(ps[s]["price"] * n for s, n in kit["items"])
+    return crew, reg
+
+
+def people(kit):
+    import re
+    m = re.search(r"(\d+)명", kit["t"])
+    return m.group(1) if m else ""
+
+
+def max_pct(p):
+    return max(pct(x) for x in p["products"])
+
+
+def n_options(p):
+    return sum(max(1, len(x["options"])) for x in p["products"])
+
+
+# ---------------------------------------------------------------- group order sections
+
+GB_TABS = [("overview", "개요"), ("products", "제품"), ("prices", "공동구매가"), ("guide", "보급 가이드"),
+           ("kits", "구성 예"), ("order", "신청하기"), ("terms", "유의사항"), ("faq", "자주 묻는 질문")]
+
+
+def gb_hero(p):
+    h = p["hero"]
+    mosaic = "\n        ".join(plate(i, lazy=(n > 1)) for n, i in enumerate(h["imgs"]))
+    return f"""<section id="overview" class="crew-hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow badge">{h["eyebrow"]} <b>{p["brand"]}</b></p>
+        <h1>{p["title"]}<span class="sub">{p["titleKo"]}</span></h1>
+        <p class="price">공동구매가, 정상가보다 최대 {max_pct(p)}% 낮게<small>{p["period"]} · 크루 합산 {won(p["minOrder"])} 이상</small></p>
+        <p class="desc">{h["desc"]}</p>
+        <div class="acts">
+          {btn("공동구매 신청하기", "#order", solid=True)}
+          {btn("공동구매가 보기", "#prices")}
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="v">{man(p["minOrder"])}</div><div class="k">크루 합산 최소 주문 금액</div></div>
+          <div class="stat"><div class="v">{len(p["products"])}<span class="cur" style="margin-left:4px">품목</span>{n_options(p)}<span class="cur" style="margin-left:4px">가지 맛</span></div><div class="k">맛을 섞어 담아도 합산</div></div>
+          <div class="stat"><div class="v">1<span class="cur" style="margin-left:4px">곳</span></div><div class="k">한 곳으로 일괄 배송, {p["shipping"]}</div></div>
+        </div>
+      </div>
+      <div class="mosaic">
+        {mosaic}
+      </div>
+    </div>
+  </section>"""
+
+
+def gb_band(p):
+    return f"""<div class="band">
+    <div class="wrap">
+      <p>크루가 함께 쓰는 보급은 크루 단위로 한 번에. {p["brandKo"]} 국내 총판 루비서플라이가 크루에 직접 공급합니다.</p>
+      <a class="link" href="#kits">크루 구성 예 보기</a>
+    </div>
+  </div>"""
+
+
+def gb_card(x):
+    opts = f'<p class="opts">{", ".join(x["options"])}</p>' if x["options"] else ""
+    tags = "".join(f"<span>{t}</span>" for t in x.get("tags", []))
+    href = x.get("href")
+    tag, attrs = ("a", f' href="{a(href)}"{ext(href)} data-ga="product-{a(x["slug"])}"') if href else ("div", "")
+    go = '\n        <span class="go">제품 자세히 보기</span>' if href else ""
+    return f"""<{tag} class="card"{attrs}>
+        {plate(x["img"], "plate sq")}
+        <p class="eyebrow">{x["when"]}</p>
+        <h3>{x["ko"]}<span class="sub" style="font-size:14px;line-height:20px;letter-spacing:-0.3px">{x["name"]}</span></h3>
+        <p class="pk">{x["pack"]}</p>{opts}
+        <p>{x["desc"]}</p>
+        <div class="tags">{tags}</div>
+        <p class="cp"><span>공동구매가</span><span><s>{won(x["price"])}</s><b>{won(x["crew"])}</b></span></p>{go}
+      </{tag}>"""
+
+
+def gb_products(p):
+    cards = "\n      ".join(gb_card(x) for x in p["products"])
+    return f"""<section id="products" class="wrap sec">
+    <div class="hd">
+      <p class="eyebrow">Products</p>
+      <h2 class="title">Before, During, After<span class="sub">출발 전부터 라이딩 뒤까지, {len(p["products"])}가지 품목</span></h2>
+      <p class="desc">요헤미티 라인업은 라이딩의 흐름을 따라 짜여 있습니다. 출발 전과 라이딩 중의 수분은 워터, 에너지는 에너지젤, 후반 집중력은 카페인110, 회복은 단백질 쉐이크가 맡습니다.</p>
+    </div>
+    <div class="cards four">
+      {cards}
+    </div>
+  </section>"""
+
+
+def gb_rows(p):
+    rows = []
+    for x in p["products"]:
+        name = f'<a href="{a(x["href"])}"{ext(x["href"])}>{x["ko"]}</a>' if x.get("href") else x["ko"]
+        opts = f'<span class="ko">{", ".join(x["options"])}</span>' if x["options"] else f'<span class="ko">{x["name"]}</span>'
+        per = x["crew"] // x["per"]
+        rows.append(f'<tr><th scope="row">{name}{opts}</th><td>{x["pack"]}</td><td><s>{won(x["price"])}</s></td>'
+                    f'<td class="c">{won(x["crew"])}<span class="off">{pct(x)}% 낮게</span></td><td>{x["perUnit"]}당 약 {won(per)}</td></tr>')
+    return "\n          ".join(rows)
+
+
+def gb_prices(p):
+    return f"""<section id="prices" class="tint">
+    <div class="wrap sec">
+      <div class="hd">
+        <p class="eyebrow">Crew Price</p>
+        <h2 class="title">Crew Price<span class="sub">품목별 공동구매가</span></h2>
+        <p class="desc">정상가는 요헤미티 공식 판매가입니다. 공동구매가는 크루 합산 {won(p["minOrder"])} 이상 주문에 적용되고, 품목과 맛을 섞어 담아도 모두 합산합니다.</p>
+      </div>
+      <div class="geo promo-table price-table">
+        <table>
+          <thead><tr><th scope="col">품목</th><th scope="col">구성</th><th scope="col">정상가</th><th scope="col">공동구매가</th><th scope="col">1회분</th></tr></thead>
+          <tbody>
+          {gb_rows(p)}
+          </tbody>
+        </table>
+      </div>
+      <p class="gnote">가격은 부가세 포함입니다. {p["shipping"]}, 한 곳으로 일괄 배송합니다. 1회분 가격은 공동구매가를 정제나 포 수로 나눈 값입니다.</p>
+    </div>
+  </section>"""
+
+
+def gb_guide(p):
+    items = "\n        ".join(f'<li><p class="n">{i:02d}</p><h3>{g["t"]}</h3><p>{g["p"]}</p></li>' for i, g in enumerate(p["guide"], 1))
+    return f"""<section id="guide" class="wrap sec">
+    <div class="statement" style="align-items:start">
+      <div class="hd" style="margin:0">
+        <p class="eyebrow">Ride Fuel</p>
+        <h2 class="title">Ride Fuel<span class="sub">크루 라이딩 보급 가이드</span></h2>
+      </div>
+      <div>
+        <p class="desc muted">함께 달리는 날에는 보급도 함께 맞추면 편합니다. 그룹 라이딩 기준으로 언제 무엇을 먹고 마시면 좋은지 정리했습니다. 체질과 날씨, 코스에 맞춰 조절해 주세요.</p>
+      </div>
+    </div>
+    <ol class="olist" style="margin-top:48px">
+        {items}
+    </ol>
+  </section>"""
+
+
+def gb_kits(p):
+    ps = by_slug(p)
+    out = []
+    for k in p["kits"]:
+        crew, reg = kit_total(p, k)
+        lis = "".join(f'<li>{ps[s]["ko"]}<span>{n}{ps[s]["unit"]}</span></li>' for s, n in k["items"])
+        data = a(json.dumps({s: n for s, n in k["items"]}, ensure_ascii=False))
+        out.append(f"""<div class="pkg"><p class="eyebrow">{k["eyebrow"]}</p><h3>{k["t"]}</h3><p>{k["p"]}</p>
+          <ul class="kit-items">{lis}</ul>
+          <p class="kit-sum"><span>공동구매가</span>{won(crew)}</p>
+          <p class="kit-save">정상가보다 {won(reg - crew)} 낮게</p>
+          <a class="link" href="#order" data-kit="{data}" data-people="{people(k)}" data-kit-name="{a(k["eyebrow"])}">이 구성으로 신청서 채우기</a></div>""")
+    items = "\n        ".join(out)
+    return f"""<section id="kits" class="tint">
+    <div class="wrap sec">
+      <div class="hd">
+        <p class="eyebrow">Crew Kits</p>
+        <h2 class="title">Crew Kits<span class="sub">크루 구성 예</span></h2>
+        <p class="desc">어디서부터 담을지 고민되면 아래 구성에서 시작해 보세요. 누르면 신청서에 수량이 채워지고, 맛은 고르게 나눠 담깁니다. 인원과 라이딩 횟수에 맞춰 고치시면 됩니다.</p>
+      </div>
+      <div class="pkgs three">
+        {items}
+      </div>
+    </div>
+  </section>"""
+
+
+def gb_form_rows(p):
+    rows = []
+    for x in p["products"]:
+        for o in (x["options"] or [""]):
+            name = f'{x["ko"]} {o}'.strip()
+            sku = f'{x["slug"]}-{o}' if o else x["slug"]
+            label = f'{name} 수량({x["unit"]})'
+            rows.append(f'<tr data-sku="{a(sku)}" data-product="{a(x["slug"])}" data-price="{x["crew"]}" data-list="{x["price"]}" data-name="{a(name)}" data-unit="{a(x["unit"])}">'
+                        f'<th scope="row">{x["ko"]}<span class="ko">{o or x["pack"]}</span></th><td>{won(x["crew"])}</td>'
+                        f'<td class="q"><input type="number" inputmode="numeric" min="0" step="1" placeholder="0" aria-label="{a(label)}"></td><td class="s"></td></tr>')
+    return "\n              ".join(rows)
+
+
+def gb_template(p):
+    lines = []
+    for x in p["products"]:
+        for o in (x["options"] or [""]):
+            lines.append(f'· {x["ko"]} {o}'.replace("  ", " ").rstrip() + f' ({x["unit"]}): ')
+    return "\n".join([f'[{p["titleKo"]} 신청]', "크루 이름: ", "크루 인원: ", "신청자 이름, 연락처: ", "받으실 주소: ", "", "주문 품목"] + lines)
+
+
+def gb_order(p):
+    steps = "\n        ".join(f'<li><p class="n">{i:02d}</p><h3>{t}</h3><p>{gb_fill(d, p)}</p></li>' for i, (t, d) in enumerate(GB_STEPS, 1))
+    return f"""<section id="order" class="wrap sec">
+    <div class="hd">
+      <p class="eyebrow">How to Order</p>
+      <h2 class="title">How to Order<span class="sub">공동구매 신청 방법</span></h2>
+      <p class="desc">신청은 루비서플라이 카카오톡 채널로 받습니다. 아래 신청서에서 수량을 담고 문구를 복사해 보내 주시면 담당자가 확인해 연락드립니다.</p>
+    </div>
+    <ol class="olist three">
+        {steps}
+    </ol>
+    <form class="ob" data-order data-min="{p["minOrder"]}" data-title="{a(p["titleKo"])} 신청" aria-label="{a(p["titleKo"])} 신청서">
+      <div>
+        <div class="ob-fields">
+          <label>크루 이름<input name="crew" autocomplete="organization" placeholder="예: 반포 새벽 라이딩"></label>
+          <label>크루 인원<input name="people" type="number" inputmode="numeric" min="1" placeholder="예: 12"></label>
+        </div>
+        <table>
+          <thead><tr><th scope="col">품목</th><th scope="col">공동구매가</th><th scope="col">수량</th><th scope="col">금액</th></tr></thead>
+          <tbody>
+              {gb_form_rows(p)}
+          </tbody>
+        </table>
+      </div>
+      <div class="ob-side" aria-live="polite">
+        <p class="eyebrow">신청 내용</p>
+        <dl>
+          <div><dt>담은 수량</dt><dd data-o="count">0개</dd></div>
+          <div><dt>정상가 합계</dt><dd data-o="list">0원</dd></div>
+          <div class="save"><dt>공동구매 할인</dt><dd data-o="save">0원</dd></div>
+          <div class="sum"><dt>공동구매가 합계</dt><dd data-o="sum">0원</dd></div>
+        </dl>
+        <p class="ob-state">크루 합산 {won(p["minOrder"])} 이상부터 신청하실 수 있습니다.</p>
+        <label class="eyebrow" style="display:block;margin-top:20px" for="ob-msg">카카오톡으로 보낼 신청 문구</label>
+        <textarea id="ob-msg" readonly style="margin-top:8px">{a(gb_template(p))}</textarea>
+        <div class="acts">
+          <button type="button" class="btn" data-copy>신청 문구 복사</button>
+          {btn("카카오톡으로 신청", KAKAO, solid=True, consult=True, extra=" data-kakao")}
+        </div>
+        <p class="ob-copied" aria-live="polite"></p>
+        <p class="ob-note">이 페이지에 넣은 내용은 어디에도 저장되거나 전송되지 않습니다. 복사한 문구를 카카오톡 채널 대화창에 붙여 넣어 보내 주세요.</p>
+      </div>
+    </form>
+  </section>"""
+
+
+def gb_terms(p):
+    items = "\n      ".join(f"<li>{gb_fill(t, p)}</li>" for t in GB_TERMS)
+    return f"""<section id="terms" class="tint">
+    <div class="wrap sec">
+      <div class="hd">
+        <p class="eyebrow">Terms</p>
+        <h2 class="title">Terms<span class="sub">유의사항</span></h2>
+      </div>
+      <ol class="terms">
+      {items}
+      </ol>
+    </div>
+  </section>"""
+
+
+def gb_faq_sec(p):
+    items = "\n      ".join(f'<details><summary>{q}</summary><div class="body">{ans}</div></details>' for q, ans in gb_faq(p))
+    return f"""<section id="faq" class="wrap sec">
+    <div class="hd">
+      <p class="eyebrow">Before you ask</p>
+      <h2 class="title">FAQ<span class="sub">자주 묻는 질문</span></h2>
+    </div>
+    <div class="acc">
+      {items}
+    </div>
+  </section>"""
+
+
+def gb_ld(p):
+    u = url(p)
+    products = [{
+        "@type": "Product", "name": x["ko"], "alternateName": x["name"], "description": x["desc"],
+        "image": absu(x["img"]["src"]), "brand": {"@type": "Brand", "name": p["brand"], "alternateName": p["brandKo"]},
+        "offers": {"@type": "Offer", "price": x["crew"], "priceCurrency": "KRW", "url": u + "#prices",
+                   "availability": "https://schema.org/InStock", "seller": {"@id": ORG["@id"]}},
+    } for x in p["products"]]
+    return {"@context": "https://schema.org", "@graph": [
+        {"@type": "WebPage", "@id": u + "#webpage", "url": u, "name": p["seo"]["title"], "description": p["seo"]["description"],
+         "inLanguage": "ko-KR", "breadcrumb": {"@id": u + "#breadcrumb"}, "publisher": {"@id": ORG["@id"]},
+         "primaryImageOfPage": {"@type": "ImageObject", "url": absu(p["hero"]["og"]["src"])}},
+        {"@type": "BreadcrumbList", "@id": u + "#breadcrumb", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Rubi Supply", "item": SUPPLY},
+            {"@type": "ListItem", "position": 2, "name": "Crew Support", "item": SITE + "/"},
+            {"@type": "ListItem", "position": 3, "name": p["titleKo"], "item": u}]},
+        {"@type": "ItemList", "@id": u + "#products", "name": p["titleKo"] + " 품목",
+         "itemListElement": [{"@type": "ListItem", "position": i, "item": pr} for i, pr in enumerate(products, 1)]},
+        {"@type": "FAQPage", "@id": u + "#faq", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": ans}} for q, ans in gb_faq(p)]},
+        ORG,
+    ]}
+
+
+def render_group_order(p):
+    seo = p["seo"]
+    robots = "index,follow,max-image-preview:large" if indexable(p) else "noindex,follow"
+    tabs = "\n      ".join(f'<a href="#{sid}"{" class=\"on\"" if sid == "overview" else ""}>{label}</a>' for sid, label in GB_TABS)
+    sample = sample_band("지금 보이는 공동구매가, 최소 주문 금액, 배송 조건은 화면 구성을 보여드리기 위한 예시입니다. 실제 조건이 아닙니다.") if p.get("sample") else ""
+    closed = "" if p.get("active") else sample_band("지금은 공동구매 신청을 받지 않습니다. 다음 일정은 카카오톡 채널과 인스타그램으로 알려 드립니다.")
+    body = "\n\n  ".join([gb_hero(p), gb_band(p), gb_products(p), gb_prices(p), gb_guide(p), gb_kits(p), gb_order(p),
+                          gb_terms(p), gb_faq_sec(p),
+                          contact_sec(f'{p["titleKo"]} 문의', "신청 전에 궁금한 점이 있으면 편하게 물어 보세요. 크루 인원과 라이딩 일정에 맞춰 품목과 수량을 함께 정해 드립니다.")])
+    lead = "\n  ".join(x for x in [sample, closed] if x)
+    return f"""{head(seo["title"], seo["description"], url(p), seo["ogTitle"], seo["og"], p["hero"]["og"], robots, gb_ld(p))}
+<body data-model="{a(p["slug"])}" style="--accent:{a(p.get("accent", "#5b5d63"))}">
+{topbar(p["slug"])}
+
+<nav class="modelbar" aria-label="{a(p["titleKo"])}">
+  <div class="wrap">
+    <span class="name">{p["titleKo"]}</span>
+    <div class="tabs">
+      {tabs}
+    </div>
+    {btn("신청하기", "#order")}
+  </div>
+</nav>
+
+<main id="main">
+  {lead}{chr(10) + "  " if lead else ""}{body}
+</main>
+
+{footer()}
+
+<script src="{asset("/assets/site.js")}" defer></script>
+<script src="{asset("/assets/crew.js")}" defer></script>
+</body>
+</html>
+"""
+
+
+# ---------------------------------------------------------------- hub (/)
+
+HUB = {
+    "title": "루비서플라이 크루 서포트 | 자전거 크루, 동호회 공동구매",
+    "description": "루비서플라이 크루 서포트는 함께 달리는 자전거 크루와 동호회를 위한 프로그램입니다. 루비서플라이가 공식 유통하는 브랜드를 크루 단위로 모아 공동구매가로 공급합니다. 첫 프로그램은 요헤미티 크루 공동구매입니다.",
+    "ogTitle": "루비서플라이 크루 서포트",
+    "og": "함께 가면 더 멀리, 더 오래. 자전거 크루와 동호회를 위한 루비서플라이의 공동구매 프로그램입니다.",
+}
+
+HUB_STEPS = [
+    ("프로그램 고르기", "지금 열려 있는 크루 서포트 프로그램을 고릅니다. 프로그램마다 대상 품목과 공동구매가, 최소 주문 금액이 정해져 있습니다."),
+    ("크루 단위로 모으기", "크루 안에서 필요한 수량을 모아 한 번에 신청합니다. 신청은 카카오톡 채널로 받습니다."),
+    ("한 곳으로 받기", "입금이 확인되면 강남 물류센터에서 검수해 크루가 정한 한 곳으로 모아 보내 드립니다."),
+]
+
+
+def hub_card(p):
+    c = p["card"]
+    state = '<span class="state live">접수 중</span>' if p.get("active") else '<span class="state">접수 마감</span>'
+    return f"""<a class="card prog" href="/{a(p["slug"])}/" data-ga="program-{a(p["slug"])}">
+        {plate(c["img"])}
+        <div>
+        <p class="eyebrow">{p["brand"]} · {c["eyebrow"]}</p>
+        <h3>{p["titleKo"]}{state}</h3>
+        <p>{c["desc"]}</p>
+        <p class="pk" style="margin-top:12px;font-size:13px;color:var(--muted)">{p["period"]} · 크루 합산 {won(p["minOrder"])} 이상 · 최대 {max_pct(p)}% 낮게</p>
+        <span class="go">프로그램 보기</span>
+        </div>
+      </a>"""
+
+
+def hub_ld(programs):
+    u = SITE + "/"
+    return {"@context": "https://schema.org", "@graph": [
+        {"@type": "WebPage", "@id": u + "#webpage", "url": u, "name": HUB["title"], "description": HUB["description"],
+         "inLanguage": "ko-KR", "breadcrumb": {"@id": u + "#breadcrumb"}, "publisher": {"@id": ORG["@id"]}},
+        {"@type": "BreadcrumbList", "@id": u + "#breadcrumb", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Rubi Supply", "item": SUPPLY},
+            {"@type": "ListItem", "position": 2, "name": "Crew Support", "item": u}]},
+        {"@type": "ItemList", "@id": u + "#programs", "name": "크루 서포트 프로그램", "itemListElement": [
+            {"@type": "ListItem", "position": i, "url": url(p), "name": p["titleKo"]} for i, p in enumerate(programs, 1)]},
+        ORG,
+    ]}
+
+
+def hub_indexable(programs):
+    return any(indexable(p) for p in programs)
+
+
+def render_hub(programs):
+    robots = "index,follow,max-image-preview:large" if hub_indexable(programs) else "noindex,follow"
+    first = programs[0]
+    mosaic = "\n        ".join(plate(i, lazy=(n > 1)) for n, i in enumerate(first["hero"]["imgs"][:4]))
+    cards = "\n      ".join(hub_card(p) for p in programs)
+    list_cls = "cards prog-list solo" if len(programs) == 1 else "cards prog-list"
+    steps = "\n        ".join(f'<li><p class="n">{i:02d}</p><h3>{t}</h3><p>{d}</p></li>' for i, (t, d) in enumerate(HUB_STEPS, 1))
+    live = [p for p in programs if p.get("active")]
+    sample = sample_band("크루 서포트 사이트를 준비하고 있습니다. 지금 보이는 프로그램의 가격과 조건은 화면 구성을 보여드리기 위한 예시입니다.") if all(p.get("sample") for p in programs) else ""
+    return f"""{head(HUB["title"], HUB["description"], SITE + "/", HUB["ogTitle"], HUB["og"], first["hero"]["og"], robots, hub_ld(programs))}
+<body data-model="crew" style="--accent:#5b5d63">
+{topbar("home")}
+
+<main id="main">
+  {sample}{chr(10) + "  " if sample else ""}<section id="overview" class="crew-hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow badge">Rubi Supply <b>Crew Support</b></p>
+        <h1>Crew Support<span class="sub">루비서플라이 크루 서포트</span></h1>
+        <p class="desc">함께 달리는 크루를 위한 프로그램입니다. 루비서플라이가 공식 유통하는 브랜드를 크루 단위로 모아 공동구매가로 공급하고, 크루가 정한 한 곳으로 보내 드립니다. 첫 프로그램은 {first["titleKo"]}입니다.</p>
+        <div class="acts">
+          {btn(first["titleKo"], "/" + first["slug"] + "/", solid=True)}
+          {btn("카카오톡 문의", KAKAO, consult=True)}
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="v">{len(live)}<span class="cur" style="margin-left:4px">개</span></div><div class="k">지금 접수 중인 프로그램</div></div>
+          <div class="stat"><div class="v">1<span class="cur" style="margin-left:4px">곳</span></div><div class="k">크루가 정한 곳으로 일괄 배송</div></div>
+          <div class="stat"><div class="v">1<span class="cur" style="margin-left:4px">회</span></div><div class="k">크루 대표가 한 번에 입금</div></div>
+        </div>
+      </div>
+      <div class="mosaic">
+        {mosaic}
+      </div>
+    </div>
+  </section>
+
+  <div class="band">
+    <div class="wrap">
+      <p>Your Business Peloton. 함께 가면 더 멀리, 더 오래 갑니다. 루비서플라이가 크루의 펠로톤이 되겠습니다.</p>
+      <a class="link" href="#programs">프로그램 보기</a>
+    </div>
+  </div>
+
+  <section id="programs" class="wrap sec">
+    <div class="hd">
+      <p class="eyebrow">Programs</p>
+      <h2 class="title">Programs<span class="sub">크루 서포트 프로그램</span></h2>
+      <p class="desc">크루가 함께 쓰는 보급과 용품을 크루 단위로 모아 신청하는 프로그램입니다. 새 프로그램은 이곳과 인스타그램에서 알려 드립니다.</p>
+    </div>
+    <div class="{list_cls}">
+      {cards}
+    </div>
+  </section>
+
+  <section id="how" class="tint">
+    <div class="wrap sec">
+      <div class="hd">
+        <p class="eyebrow">How It Works</p>
+        <h2 class="title">How It Works<span class="sub">크루 서포트는 이렇게 진행됩니다</span></h2>
+      </div>
+      <ol class="olist three">
+        {steps}
+      </ol>
+      <p class="gnote" style="margin-top:24px">매장을 운영하시는 사업자는 크루 서포트 대신 <a href="{SUPPLY}" target="_blank" rel="noopener">루비서플라이 거래처</a> 조건으로 안내해 드립니다.</p>
+    </div>
+  </section>
+
+  {contact_sec("크루 서포트 문의", "크루 인원과 라이딩 일정, 필요한 품목을 알려 주시면 맞는 프로그램과 수량을 함께 정해 드립니다.")}
+</main>
+
+{footer()}
+
+<script src="{asset("/assets/site.js")}" defer></script>
+</body>
+</html>
+"""
+
+
+def render_404():
+    return f"""<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>페이지를 찾을 수 없습니다 | 루비서플라이 크루 서포트</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="logo" href="/"><span class="logo-word">Rubi Supply</span><span class="logo-sub">Crew Support</span></a></div></header>
+<main class="wrap sec">
+  <div class="hd">
+    <p class="eyebrow">404</p>
+    <h1 class="title">페이지를 찾을 수 없습니다<span class="sub">주소가 바뀌었거나 마감된 프로그램입니다</span></h1>
+    <p class="desc">지금 접수 중인 크루 서포트 프로그램은 첫 화면에서 보실 수 있습니다.</p>
+  </div>
+  <div class="acts">
+    <a class="btn solid" href="/">크루 서포트</a>
+    <a class="btn" href="{KAKAO}">카카오톡 문의</a>
+  </div>
+</main>
+</body>
+</html>
+"""
+
+
+RENDERERS = {"group-order": render_group_order}

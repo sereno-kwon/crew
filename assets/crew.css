@@ -1,0 +1,95 @@
+/* crew.rubisupply.com additions on top of site.css (promo.rubisupply.com, bike.rubiworkshop.com 공통 스타일).
+   site.css 는 그대로 복사해 쓰고, 크루 서포트에만 필요한 모양은 이 파일에 둡니다. */
+
+/* Hero: text on the left, 2 x 2 square photo mosaic on the right (요헤미티 사진이 모두 정사각형이라 와이드 히어로 대신 씀) */
+.crew-hero{border-bottom:1px solid var(--line)}
+.crew-hero .wrap{display:grid;gap:32px;padding-block:40px 48px}
+@media (min-width:1000px){.crew-hero .wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:56px;align-items:center;padding-block:64px 72px}}
+.crew-hero h1,.crew-hero h1 .sub{font-size:clamp(32px,3.4vw,44px);line-height:1.1;letter-spacing:-1.4px}
+.crew-hero .eyebrow{margin-bottom:14px}
+.crew-hero .price{margin-top:18px;font-size:18px;letter-spacing:-0.4px}
+.crew-hero .price small{display:block;font-size:12px;color:var(--muted);letter-spacing:0;margin-top:4px}
+.crew-hero .desc{margin-top:16px;max-width:48ch;color:var(--muted)}
+.crew-hero .stats{margin-top:32px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:700px){.crew-hero .stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mosaic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mosaic .plate{aspect-ratio:1/1}
+@media (max-width:999px){.mosaic{order:-1}}
+
+/* Product cards */
+@media (min-width:800px){.cards.four{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:48px}}
+@media (min-width:1100px){.cards.four{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:32px}}
+.cards .card .plate.sq{aspect-ratio:1/1}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tags span{font-size:11px;line-height:16px;border:1px solid var(--line-strong);padding:2px 6px;color:var(--muted)}
+.card .opts{margin-top:10px;font-size:13px;color:var(--ink)}
+.card .cp{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.card .cp span{font-size:13px;color:var(--muted)}
+.card .cp b{font-weight:400;font-size:18px;letter-spacing:-0.4px}
+.card .cp s{font-size:13px;color:var(--muted);margin-right:8px}
+.card .pk{font-size:13px;color:var(--muted);margin-top:4px}
+
+/* Price table */
+.price-table td.c{font-size:16px;color:var(--ink)}
+.price-table td s{color:var(--muted)}
+.price-table .off{display:block;font-size:12px;color:var(--accent)}
+.price-table .ko{display:block;font-size:12px;color:var(--muted)}
+.price-table th[scope="row"]{color:var(--ink)!important}
+@media (max-width:599px){.price-table table{min-width:0}.price-table tr > :nth-child(2),.price-table tr > :nth-child(5){display:none}}
+
+/* Kits */
+.pkg .kit-items{list-style:none;padding:0;margin:14px 0 0;border-top:1px solid var(--line)}
+.pkg .kit-items li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:21px;color:var(--ink);font-variant-numeric:tabular-nums}
+.pkg .kit-items li span{color:var(--muted)}
+.pkg .kit-sum{display:flex;justify-content:space-between;gap:12px;margin-top:14px;font-size:18px;letter-spacing:-0.4px;font-variant-numeric:tabular-nums}
+.pkg .kit-sum span{font-size:13px;color:var(--muted);letter-spacing:0}
+.pkg .kit-save{margin-top:4px;font-size:13px;color:var(--accent)}
+.pkg .link{display:inline-block;margin-top:14px}
+
+/* Order sheet (crew.js 가 수량 계산과 신청 문구를 만듦. 자바스크립트가 없어도 신청 양식 문구는 보임) */
+.ob{margin-top:56px;display:grid;gap:40px}
+@media (min-width:1000px){.ob{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px;align-items:start}}
+.ob-fields{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:28px}
+.ob label{display:grid;gap:6px;font-size:12px;color:var(--muted)}
+.ob input{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:0;height:44px;padding:0 12px;width:100%;min-width:0}
+.ob input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.ob table{border-collapse:collapse;width:100%;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums}
+.ob th,.ob td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);text-align:right;font-weight:400;vertical-align:middle}
+.ob thead th{font-size:12px;color:var(--muted);border-top:1px solid var(--line)}
+.ob th[scope="row"],.ob thead th:first-child{text-align:left}
+.ob th[scope="row"] .ko{display:block;font-size:12px;color:var(--muted)}
+.ob td.q{width:96px}
+.ob td.q input{height:38px;text-align:right;padding:0 8px}
+.ob td.s{width:110px}
+@media (max-width:599px){.ob tr > :nth-child(2){display:none}.ob-fields{grid-template-columns:1fr}}
+.ob-side{background:var(--surface);padding:24px}
+.tint .ob-side,.tint .ob input{background:var(--bg)}
+.ob-side dl{margin:0}
+.ob-side dl div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line);font-size:14px;line-height:21px;font-variant-numeric:tabular-nums}
+.ob-side dt{color:var(--muted)}
+.ob-side dd{margin:0;text-align:right}
+.ob-side .sum{border-top:1px solid var(--ink)!important;font-size:18px;letter-spacing:-0.4px}
+.ob-side .sum dt{color:var(--ink);font-size:14px}
+.ob-side .save dd{color:var(--accent)}
+.ob-state{margin-top:12px;font-size:13px;line-height:19px;color:var(--muted)}
+.ob-state.ok{color:var(--ink)}
+.ob-side textarea{display:block;width:100%;margin-top:20px;min-height:220px;font:inherit;font-size:13px;line-height:20px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0;padding:12px;resize:vertical}
+.ob-side .acts{margin-top:16px}
+.ob-side .btn{flex:1 1 auto;justify-content:space-between}
+.ob-note{margin-top:12px;font-size:12px;line-height:18px;color:var(--muted)}
+.ob-copied{font-size:13px;color:var(--accent);min-height:19px;margin-top:10px}
+
+/* Hub */
+.prog .plate{aspect-ratio:1/1}
+.prog .state{display:inline-block;margin-left:8px;font-size:11px;border:1px solid var(--line-strong);padding:1px 6px;color:var(--muted);vertical-align:middle;letter-spacing:.02em}
+.prog .state.live{border-color:var(--accent);color:var(--accent)}
+@media (min-width:800px){.cards.prog-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1100px){.cards.prog-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* 프로그램이 하나뿐일 때는 사진과 글을 나란히 */
+@media (min-width:800px){
+  .cards.prog-list.solo{grid-template-columns:1fr}
+  .prog-list.solo .prog{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:center}
+  .prog-list.solo .prog .plate{margin:0}
+  .prog-list.solo .prog h3{font-size:var(--t-title);line-height:1.15;letter-spacing:-1px}
+  .prog-list.solo .prog p{font-size:15px;line-height:22px;max-width:52ch}
+}
