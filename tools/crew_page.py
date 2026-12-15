@@ -194,7 +194,7 @@ GB_TERMS = [
     "자전거 크루와 동호회가 구성원이 함께 쓰기 위해 모아 주문하는 공동구매입니다. 한 제품 이상이 최소 수량({mins})을 채우면 신청하실 수 있습니다.",
     "공동구매가는 제품마다 그 제품의 합산 수량으로 정해집니다. 워터와 단백질 쉐이크는 맛을 섞어도 같은 제품으로 합산합니다.",
     "최소 수량을 채운 제품과 함께 담는 다른 제품은 최소 수량에 못 미쳐도 1단계 공동구매가로 계산합니다.",
-    "표시된 가격은 부가세 포함 금액입니다. 주문 한 건은 한 곳(크루 대표 또는 지정한 주소)으로 일괄 배송합니다({ship}).",
+    "표시된 가격은 부가세 포함 금액입니다. 주문 한 건은 한 곳(크루 대표 또는 지정한 주소)으로 일괄 배송합니다({ship}). 개별 주소로 나눠 받으실 때는 주소를 엑셀 파일로 따로 정리해 주시고, 택배비가 추가됩니다.",
     "결제는 {pay}로만 받습니다. 카드 결제는 받지 않으며, 입금이 확인된 주문부터 출고합니다.",
     "세금계산서와 현금영수증을 발행해 드립니다. 필요한 증빙을 신청 문구에 적어 주시면 입금 확인 뒤 발행합니다.",
     "공동구매로 받으신 제품은 크루 구성원이 직접 쓰기 위한 것으로, 다시 판매하실 수 없습니다. 매장을 운영하시는 사업자는 루비서플라이 거래처 조건으로 안내해 드립니다.",
@@ -217,7 +217,7 @@ GB_FAQ = [
     ("크루원마다 따로 입금할 수 있나요?",
      "공동구매는 크루 대표 한 분이 한 번에 입금하시는 방식입니다. 대표 한 분이 {pay}로 입금하신 뒤 크루 안에서 나눠 정산해 주세요."),
     ("여러 곳으로 나눠 받을 수 있나요?",
-     "한 주문은 한 곳으로 일괄 배송합니다. 지역이 다른 크루라면 주소별로 나눠 각각 최소 수량을 맞춰 신청해 주세요."),
+     "기본은 한 곳으로 일괄 배송입니다. 개별 주소로 나눠 받으실 수도 있으며, 이때는 주소별 수량을 엑셀 파일로 따로 정리해 주시고 택배비가 추가됩니다."),
     ("카페인110은 하루에 몇 포까지 먹어도 되나요?",
      "커피나 에너지드링크 같은 다른 카페인과 합쳐 하루 3포 이내를 권장합니다. 카페인에 민감한 분은 무카페인 에너지젤을 함께 담아 주세요."),
     ("매장을 운영하고 있는데 공동구매로 들여도 되나요?",
@@ -473,7 +473,7 @@ def gb_fields(p):
           <label><span>크루 인원</span><input name="people" type="number" inputmode="numeric" min="1" max="9999" placeholder="예: 30"></label>
           <label><span>신청자 이름{star}</span><input name="name" autocomplete="name" maxlength="40"{req}></label>
           <label><span>연락처{star}</span><input name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="010-0000-0000"{req}></label>
-          <label class="full"><span>받으실 주소{star}</span><input name="address" autocomplete="street-address" maxlength="200" placeholder="한 곳으로 일괄 배송합니다"{req}></label>
+          <label class="full"><span>받으실 주소{star}</span><input name="address" autocomplete="street-address" maxlength="200" placeholder="일괄 배송 받으실 주소"{req} aria-describedby="ob-address-hint"><small class="hint" id="ob-address-hint">일괄 배송을 받을 주소를 적어 주세요. 개별 주소로 주문하실 때는 주소를 엑셀 파일로 따로 정리해 주시고, 개별 주소 주문은 택배비가 추가됩니다.</small></label>
           <label><span>입금자명</span><input name="payer" maxlength="40" placeholder="비우면 신청자 이름"></label>
           <label><span>증빙</span><select name="receipt"><option>필요 없음</option><option>세금계산서</option><option>현금영수증</option></select></label>
           <label class="full"><span>증빙 정보</span><input name="receipt_info" maxlength="120" placeholder="세금계산서: 사업자등록번호, 이메일 / 현금영수증: 휴대폰 번호"></label>

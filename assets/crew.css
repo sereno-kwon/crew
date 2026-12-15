@@ -118,6 +118,7 @@
 
 /* 신청서: 신청자 정보, 개인정보 동의, 보내기 */
 .ob-fields label.full{grid-column:1/-1}
+.ob-fields .hint{display:block;font-size:13px;line-height:1.6;color:var(--muted)}
 .ob-fields em,.agree em{font-style:normal;color:var(--accent)}
 .ob select,.ob-fields textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:0;width:100%;min-width:0}
 .ob select{height:44px;padding:0 10px}
