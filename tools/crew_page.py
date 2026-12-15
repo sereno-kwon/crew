@@ -299,7 +299,7 @@ def gb_hero(p):
       <div>
         <p class="eyebrow badge">{h["eyebrow"]} <b>{p["brand"]}</b></p>
         <h1>{p["title"]}<span class="sub">{p["titleKo"]}</span></h1>
-        <p class="price">소비자가 대비 최대 {max_pct(p)}% 낮은 공동구매가<small>{p["period"]} · 수량에 따라 3단계 · 부가세 포함, {p["shipping"]} · {p["receipt"]}</small></p>
+        <p class="price">더 열심히 시즌을 준비하는 라이더들을 위한 서포트<small>{p["period"]} · 수량에 따라 3단계 · 부가세 포함, {p["shipping"]} · {p["receipt"]}</small></p>
         <p class="desc">{h["desc"]}</p>
         <div class="acts">
           {btn("공동구매 신청하기", "#order", solid=True)}
