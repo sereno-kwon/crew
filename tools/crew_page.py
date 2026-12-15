@@ -469,7 +469,7 @@ def gb_fields(p):
     req = " required" if p.get("endpoint") else ""
     star = ' <em aria-hidden="true">*</em>' if p.get("endpoint") else ""
     return f"""<div class="ob-fields">
-          <label><span>크루 이름{star}</span><input name="crew" autocomplete="organization" maxlength="60" placeholder="예: 반포 새벽 라이딩"{req}></label>
+          <label><span>크루 이름{star}</span><input name="crew" autocomplete="organization" maxlength="60" placeholder="예: 루비 철인 클럽"{req}></label>
           <label><span>크루 인원</span><input name="people" type="number" inputmode="numeric" min="1" max="9999" placeholder="예: 30"></label>
           <label><span>신청자 이름{star}</span><input name="name" autocomplete="name" maxlength="40"{req}></label>
           <label><span>연락처{star}</span><input name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="010-0000-0000"{req}></label>
