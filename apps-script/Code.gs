@@ -19,7 +19,7 @@
 
 var SHEET_NAME = '신청';
 var HEADERS = ['접수번호', '접수 일시', '프로그램', '상태', '크루 이름', '크루 인원', '신청자', '연락처', '받으실 주소',
-  '입금자명', '증빙', '증빙 정보', '요청사항', '주문 내역', '합계(원)', '개인정보 동의', '채널톡 알림', '페이지'];
+  '입금자명', '증빙', '증빙 정보', '요청사항', '주문 내역', '합계(원)', '개인정보 동의', '채널톡 알림', '페이지', '루비서플라이 아이디'];
 var TZ = 'Asia/Seoul';
 var MAX_PER_HOUR = 30;   // 한 시간에 받을 수 있는 신청 수 (스팸 방지)
 var MIN_SECONDS = 4;     // 페이지를 연 뒤 이보다 빨리 온 신청은 자동 입력으로 보고 버림
@@ -43,9 +43,10 @@ function doPost(e) {
     var f = {
       crew: clip_(p.crew, 60), people: clip_(p.people, 6), name: clip_(p.name, 40), phone: clip_(p.phone, 30),
       address: clip_(p.address, 200), payer: clip_(p.payer, 40), receipt: clip_(p.receipt, 20),
-      receiptInfo: clip_(p.receipt_info, 120), memo: clip_(p.memo, 500), agree: p.agree === 'yes', page: clip_(p.page, 200)
+      receiptInfo: clip_(p.receipt_info, 120), memo: clip_(p.memo, 500), member: clip_(p.member, 60), agree: p.agree === 'yes', page: clip_(p.page, 200)
     };
     var missing = [];
+    if (!f.member) missing.push('루비서플라이 아이디');
     if (!f.crew) missing.push('크루 이름');
     if (!f.name) missing.push('신청자 이름');
     if (!f.phone) missing.push('연락처');
@@ -65,7 +66,7 @@ function doPost(e) {
       id = nextId_(sh, prog);
       var now = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm');
       sh.appendRow([id, now, prog.title, '접수', f.crew, f.people, f.name, "'" + f.phone, f.address, f.payer, f.receipt,
-        f.receiptInfo, f.memo, order.text, order.total, '동의', '보내는 중', f.page]);
+        f.receiptInfo, f.memo, order.text, order.total, '동의', '보내는 중', f.page, f.member]);
       row = sh.getLastRow();
     } finally {
       lock.releaseLock();
@@ -119,7 +120,7 @@ function notify_(prog, id, f, order) {
   var lines = [
     '<b>[' + esc_(prog.title) + ' 신청] ' + esc_(id) + '</b>',
     '크루: ' + esc_(f.crew) + (f.people ? ' (' + esc_(f.people) + '명)' : ''),
-    '신청자: ' + esc_(f.name) + ' / ' + esc_(f.phone),
+    '신청자: ' + esc_(f.name) + ' / ' + esc_(f.phone) + ' / 루비서플라이 아이디: ' + esc_(f.member),
     '받으실 주소: ' + esc_(f.address),
     '입금자명: ' + esc_(f.payer || f.name) + ' / 증빙: ' + esc_(f.receipt || '필요 없음') + (f.receiptInfo ? ' (' + esc_(f.receiptInfo) + ')' : ''),
     '주문: ' + order.lines.map(esc_).join(', '),
@@ -146,7 +147,7 @@ function notify_(prog, id, f, order) {
 function testNotify() {
   var prog = PROGRAMS[Object.keys(PROGRAMS)[0]];
   var r = notify_(prog, 'TEST', { crew: '시험 크루', people: '10', name: '홍길동', phone: '010-0000-0000', address: '서울시 서초구 신반포로 320',
-    payer: '홍길동', receipt: '필요 없음', receiptInfo: '', memo: '설정 확인용 시험 메시지입니다.' },
+    payer: '홍길동', member: 'test', receipt: '필요 없음', receiptInfo: '', memo: '설정 확인용 시험 메시지입니다.' },
     { lines: ['시험 제품 1개'], tiers: ['시험'], total: 0 });
   Logger.log(r);
 }

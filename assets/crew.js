@@ -66,6 +66,7 @@
     var receipt = field('receipt'), rinfo = field('receipt_info'), memo = field('memo');
     ta.value = [
       '[' + title + ']',
+      '루비서플라이 아이디: ' + field('member'),
       '크루 이름: ' + field('crew'),
       '크루 인원: ' + (field('people') ? field('people') + '명' : ''),
       '신청자 이름, 연락처: ' + [field('name'), field('phone')].filter(Boolean).join(', '),

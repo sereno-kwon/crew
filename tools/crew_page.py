@@ -20,6 +20,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 TEL = "02-516-8465"
 KAKAO = "https://pf.kakao.com/_NFnBj/chat"
+EMAIL = "help@rubi.kr"  # 개별 배송 문의 (유의사항, FAQ, 신청서 안내)
+HELP = "help@rubi.kr"  # 문의 섹션, 푸터
+JOIN = "https://rubisupply.com/site_join_pattern_choice"  # 루비서플라이 회원 가입 (공동구매는 회원만 신청)
 SUPPLY = "https://rubisupply.com/"
 INSTA = "https://www.instagram.com/rubi.supply/"
 
@@ -148,7 +151,7 @@ def footer():
     return f"""<footer>
   <div class="wrap">
     <div><p class="eyebrow">루비서플라이 크루 서포트</p><p>Your Business Peloton</p><p class="muted" style="font-size:13px;margin-top:6px">함께 가면 더 멀리, 더 오래 갑니다.</p></div>
-    <div><p class="eyebrow">문의</p><p style="user-select:all">{TEL}</p><p><a href="{KAKAO}" target="_blank" rel="noopener">카카오톡 채널</a></p></div>
+    <div><p class="eyebrow">문의</p><p style="user-select:all">{TEL}</p><p><a href="mailto:{HELP}">{HELP}</a></p><p><a href="{KAKAO}" target="_blank" rel="noopener">카카오톡 채널</a></p></div>
     <div><p class="eyebrow">Rubi Supply</p><p><a href="{SUPPLY}" target="_blank" rel="noopener">rubisupply.com</a></p><p><a href="{INSTA}" target="_blank" rel="noopener">@rubi.supply</a></p></div>
     <div class="copy">Rubi Supply · Rubi Company</div>
   </div>
@@ -174,7 +177,7 @@ def contact_sec(sub, desc):
       <div class="contact">
         <div><p class="eyebrow">KakaoTalk</p><h3>카카오톡 채널</h3><p>루비서플라이 카카오톡 채널에서 신청과 문의를 함께 받습니다.</p><a class="link" href="{KAKAO}" target="_blank" rel="noopener" data-consult>카카오톡 채널 열기</a></div>
         <div><p class="eyebrow">Call</p><h3>전화 {TEL}</h3><p>평일 업무 시간에 담당자가 받습니다.</p><a class="link" href="tel:{TEL.replace("-", "")}">전화 걸기</a></div>
-        <div><p class="eyebrow">Instagram</p><h3>@rubi.supply</h3><p>크루 서포트 소식과 새 프로그램은 인스타그램에서 먼저 알려 드립니다.</p><a class="link" href="{INSTA}" target="_blank" rel="noopener">인스타그램 보기</a></div>
+        <div><p class="eyebrow">Email</p><h3>{HELP}</h3><p>개별 배송 주소처럼 정리해서 보내실 내용은 이메일로 보내 주세요.</p><a class="link" href="mailto:{HELP}">이메일 보내기</a></div>
       </div>
     </div>
   </section>"""
@@ -183,8 +186,9 @@ def contact_sec(sub, desc):
 # ---------------------------------------------------------------- group order (공동구매) fixed copy
 
 GB_STEPS = [
+    ("루비서플라이 회원 가입", "공동구매는 루비서플라이 회원만 신청하실 수 있습니다. 신청하시는 크루 대표가 먼저 <a href=\"{join}\" target=\"_blank\" rel=\"noopener\">rubisupply.com</a>에 가입해 주세요. 이미 회원이면 아이디만 확인해 두시면 됩니다."),
     ("수량 담기", "아래 신청서에 크루 이름과 제품별 수량을 넣습니다. 구성 예를 눌러 시작하셔도 됩니다. 제품마다 수량에 맞는 단계 가격과 합계가 바로 계산됩니다."),
-    ("카카오톡으로 보내기", "신청 문구를 복사해 루비서플라이 카카오톡 채널로 보내 주세요. 신청자 이름, 연락처, 받으실 주소를 함께 적어 주시면 됩니다."),
+    ("카카오톡으로 보내기", "신청 문구를 복사해 루비서플라이 카카오톡 채널로 보내 주세요. 루비서플라이 아이디, 신청자 이름, 연락처, 받으실 주소를 함께 적어 주시면 됩니다."),
     ("확인, 입금 안내", "담당자가 재고와 금액을 확인하고 입금 계좌를 안내해 드립니다. 결제는 {pay}로만 받으며, 크루 대표 한 분이 한 번에 입금해 주세요."),
     ("일괄 출고", "입금이 확인되면 강남 물류센터에서 검수한 뒤 한 곳으로 모아 보내 드립니다. {lead}."),
     ("크루에 나누기", "받으신 제품은 크루 안에서 나눠 주세요. 제품과 맛별로 나눠 담아 보내 드립니다."),
@@ -192,9 +196,11 @@ GB_STEPS = [
 
 GB_TERMS = [
     "자전거 크루와 동호회가 구성원이 함께 쓰기 위해 모아 주문하는 공동구매입니다. 한 제품 이상이 최소 수량({mins})을 채우면 신청하실 수 있습니다.",
+    "공동구매는 루비서플라이(rubisupply.com) 회원만 신청하실 수 있습니다. 신청하시는 크루 대표가 먼저 회원 가입을 마치고 신청서에 루비서플라이 아이디를 적어 주세요. 회원 정보를 확인한 뒤 접수합니다.",
     "공동구매가는 제품마다 그 제품의 합산 수량으로 정해집니다. 워터와 단백질 쉐이크는 맛을 섞어도 같은 제품으로 합산합니다.",
     "최소 수량을 채운 제품과 함께 담는 다른 제품은 최소 수량에 못 미쳐도 1단계 공동구매가로 계산합니다.",
-    "표시된 가격은 부가세 포함 금액입니다. 주문 한 건은 한 곳(크루 대표 또는 지정한 주소)으로 일괄 배송합니다({ship}). 개별 주소로 나눠 받으실 때는 주소를 엑셀 파일로 따로 정리해 주시고, 택배비 3,500원이 크루 인원 수만큼 추가됩니다.",
+    "표시된 가격은 부가세 포함 금액입니다. 주문 한 건은 한 곳(크루 대표 또는 지정한 주소)으로 일괄 배송합니다({ship}).",
+    "개별 배송을 원하시면 신청 전에 이메일({email})이나 카카오톡 채널로 먼저 문의해 주세요. 개별 배송은 택배비 3,500원이 받으시는 주소 수만큼 추가됩니다.",
     "결제는 {pay}로만 받습니다. 카드 결제는 받지 않으며, 입금이 확인된 주문부터 출고합니다.",
     "세금계산서와 현금영수증을 발행해 드립니다. 필요한 증빙을 신청 문구에 적어 주시면 입금 확인 뒤 발행합니다.",
     "공동구매로 받으신 제품은 크루 구성원이 직접 쓰기 위한 것으로, 다시 판매하실 수 없습니다. 매장을 운영하시는 사업자는 루비서플라이 거래처 조건으로 안내해 드립니다.",
@@ -210,18 +216,10 @@ GB_FAQ = [
      "됩니다. 워터 네 가지 맛, 단백질 쉐이크 두 가지 맛은 섞어 담아도 같은 제품으로 합산해 단계 가격을 정합니다. 에너지젤과 카페인110은 서로 다른 제품이라 따로 계산합니다."),
     ("최소 수량을 채운 제품 말고 다른 제품도 함께 담을 수 있나요?",
      "됩니다. 예를 들어 에너지젤 30팩에 워터 20통을 더하시면 워터는 최소 수량(50통)에 못 미쳐도 1단계 공동구매가로 계산합니다."),
-    ("카드로 결제할 수 있나요?",
-     "공동구매는 {pay}로만 결제하실 수 있습니다. 신청을 확인한 뒤 담당자가 입금 계좌를 안내해 드립니다."),
-    ("세금계산서나 현금영수증을 받을 수 있나요?",
-     "둘 다 발행해 드립니다. 세금계산서는 사업자등록번호와 받으실 이메일을, 현금영수증은 휴대폰 번호나 사업자등록번호를 신청 문구에 함께 적어 주세요. 입금 확인 뒤 발행합니다."),
-    ("크루원마다 따로 입금할 수 있나요?",
-     "공동구매는 크루 대표 한 분이 한 번에 입금하시는 방식입니다. 대표 한 분이 {pay}로 입금하신 뒤 크루 안에서 나눠 정산해 주세요."),
-    ("여러 곳으로 나눠 받을 수 있나요?",
-     "기본은 한 곳으로 일괄 배송입니다. 개별 주소로 나눠 받으실 수도 있으며, 이때는 주소별 수량을 엑셀 파일로 따로 정리해 주시고 택배비 3,500원이 크루 인원 수만큼 추가됩니다."),
-    ("카페인110은 하루에 몇 포까지 먹어도 되나요?",
-     "커피나 에너지드링크 같은 다른 카페인과 합쳐 하루 3포 이내를 권장합니다. 카페인에 민감한 분은 무카페인 에너지젤을 함께 담아 주세요."),
-    ("매장을 운영하고 있는데 공동구매로 들여도 되나요?",
-     f"매장 판매용이라면 공동구매 대신 루비서플라이 거래처 조건으로 안내해 드립니다. {TEL} 또는 카카오톡 채널로 문의해 주세요."),
+    ("어디로 배송되나요?",
+     "기본은 크루 대표나 지정한 주소 한 곳으로 일괄 배송합니다({ship})."),
+    ("크루원마다 나눠 받을 수 있나요?",
+     "됩니다. 신청 전에 이메일({email})이나 카카오톡 채널로 먼저 문의해 주세요. 개별 배송은 택배비 3,500원이 받으시는 주소 수만큼 추가됩니다."),
 ]
 
 
@@ -248,7 +246,8 @@ def mins_text(p):
 
 def gb_fill(s, p):
     return (s.replace("{mins}", mins_text(p)).replace("{ship}", p["shipping"]).replace("{lead}", p["leadDays"])
-            .replace("{period}", p["period"]).replace("{pay}", p["payment"]))
+            .replace("{period}", p["period"]).replace("{pay}", p["payment"])
+            .replace("{email}", EMAIL).replace("{join}", JOIN))
 
 
 def gb_faq(p):
@@ -299,7 +298,7 @@ def gb_hero(p):
       <div>
         <p class="eyebrow badge">{h["eyebrow"]} <b>{p["brand"]}</b></p>
         <h1>{p["title"]}<span class="sub">{p["titleKo"]}</span></h1>
-        <p class="price">더 열심히 시즌을 준비하는 라이더들을 위한 서포트<small>{p["period"]} · 수량에 따라 3단계 · 부가세 포함, {p["shipping"]} · {p["receipt"]}</small></p>
+        <p class="price">더 열심히 시즌을 준비하는 라이더들을 위한 서포트<small>루비서플라이 회원 전용 · {p["period"]} · 수량에 따라 3단계 · 부가세 포함, {p["shipping"]} · {p["receipt"]}</small></p>
         <p class="desc">{h["desc"]}</p>
         <div class="acts">
           {btn("공동구매 신청하기", "#order", solid=True)}
@@ -439,7 +438,7 @@ def gb_template(p):
     for x in p["products"]:
         for o in (x["options"] or [""]):
             lines.append(f'· {x["ko"]} {o}'.replace("  ", " ").rstrip() + f' ({x["unit"]}): ')
-    return "\n".join([f'[{p["titleKo"]} 신청]', "크루 이름: ", "크루 인원: ", "신청자 이름, 연락처: ", "받으실 주소: ", "입금자명: ",
+    return "\n".join([f'[{p["titleKo"]} 신청]', "루비서플라이 아이디: ", "크루 이름: ", "크루 인원: ", "신청자 이름, 연락처: ", "받으실 주소: ", "입금자명: ",
                       "증빙(세금계산서 / 현금영수증 / 필요 없음): ", "", "주문 제품"] + lines)
 
 
@@ -449,7 +448,7 @@ def gb_config(p):
 
 
 PRIVACY = [
-    ("수집 항목", "크루 이름, 크루 인원, 신청자 이름, 연락처, 받으실 주소, 입금자명, 증빙 정보(사업자등록번호, 이메일, 휴대폰 번호), 요청사항"),
+    ("수집 항목", "루비서플라이 아이디, 크루 이름, 크루 인원, 신청자 이름, 연락처, 받으실 주소, 입금자명, 증빙 정보(사업자등록번호, 이메일, 휴대폰 번호), 요청사항"),
     ("이용 목적", "공동구매 접수와 안내, 입금 확인, 배송, 세금계산서와 현금영수증 발행"),
     ("보관 기간", "거래 기록은 전자상거래법에 따라 5년 동안 보관한 뒤 파기합니다. 취소된 신청은 바로 파기합니다."),
     ("저장 위치", "루비서플라이 내부 업무 도구(구글 스프레드시트, 채널톡)에 저장되며 접수 담당자만 열람합니다."),
@@ -459,21 +458,22 @@ PRIVACY = [
 
 def gb_steps(p):
     if p.get("endpoint"):
-        second = ("신청서 보내기", "신청자 이름, 연락처, 받으실 주소를 넣고 개인정보 수집에 동의한 뒤 신청서를 보내 주세요. 접수되면 바로 담당자에게 알림이 가고 화면에 접수번호가 나옵니다.")
+        second = ("신청서 보내기", "루비서플라이 아이디, 신청자 이름, 연락처, 받으실 주소를 넣고 개인정보 수집에 동의한 뒤 신청서를 보내 주세요. 접수되면 바로 담당자에게 알림이 가고 화면에 접수번호가 나옵니다.")
     else:
-        second = GB_STEPS[1]
-    return [GB_STEPS[0], second] + GB_STEPS[2:]
+        second = GB_STEPS[2]
+    return GB_STEPS[:2] + [second] + GB_STEPS[3:]
 
 
 def gb_fields(p):
     req = " required" if p.get("endpoint") else ""
     star = ' <em aria-hidden="true">*</em>' if p.get("endpoint") else ""
     return f"""<div class="ob-fields">
+          <label class="full"><span>루비서플라이 아이디{star}</span><input name="member" autocomplete="username" maxlength="60" placeholder="rubisupply.com 회원 아이디"{req} aria-describedby="ob-member-hint"><small class="hint" id="ob-member-hint">공동구매는 루비서플라이 회원만 신청하실 수 있습니다. 아직 회원이 아니면 <a href="{JOIN}" target="_blank" rel="noopener">rubisupply.com 회원 가입</a>을 먼저 해 주세요.</small></label>
           <label><span>크루 이름{star}</span><input name="crew" autocomplete="organization" maxlength="60" placeholder="예: 루비 철인 클럽"{req}></label>
           <label><span>크루 인원</span><input name="people" type="number" inputmode="numeric" min="1" max="9999" placeholder="예: 30"></label>
           <label><span>신청자 이름{star}</span><input name="name" autocomplete="name" maxlength="40"{req}></label>
           <label><span>연락처{star}</span><input name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="010-0000-0000"{req}></label>
-          <label class="full"><span>받으실 주소{star}</span><input name="address" autocomplete="street-address" maxlength="200" placeholder="일괄 배송 받으실 주소"{req} aria-describedby="ob-address-hint"><small class="hint" id="ob-address-hint">일괄 배송을 받을 주소를 적어 주세요. 개별 주소로 주문하실 때는 주소를 엑셀 파일로 따로 정리해 주시고, 개별 주소 주문은 택배비 3,500원이 크루 인원 수만큼 추가됩니다.</small></label>
+          <label class="full"><span>받으실 주소{star}</span><input name="address" autocomplete="street-address" maxlength="200" placeholder="일괄 배송 받으실 주소"{req} aria-describedby="ob-address-hint"><small class="hint" id="ob-address-hint">일괄 배송을 받을 주소를 적어 주세요. 개별 배송을 원하시면 신청 전에 이메일({EMAIL})이나 카카오톡 채널로 먼저 문의해 주세요. 개별 배송은 택배비가 추가됩니다.</small></label>
           <label><span>입금자명</span><input name="payer" maxlength="40" placeholder="비우면 신청자 이름"></label>
           <label><span>증빙</span><select name="receipt"><option>필요 없음</option><option>세금계산서</option><option>현금영수증</option></select></label>
           <label class="full"><span>증빙 정보</span><input name="receipt_info" maxlength="120" placeholder="세금계산서: 사업자등록번호, 이메일 / 현금영수증: 휴대폰 번호"></label>
@@ -510,6 +510,7 @@ def gb_order(p):
     steps = "\n        ".join(f'<li><p class="n">{i:02d}</p><h3>{t}</h3><p>{gb_fill(d, p)}</p></li>' for i, (t, d) in enumerate(gb_steps(p), 1))
     desc = ("아래 신청서에 수량과 신청자 정보를 넣고 보내 주시면 바로 접수됩니다. 담당자가 확인해 입금 계좌를 안내해 드립니다."
             if ep else "신청은 루비서플라이 카카오톡 채널로 받습니다. 아래 신청서에서 수량을 담고 문구를 복사해 보내 주시면 담당자가 확인해 연락드립니다.")
+    desc += f' 신청 전에 크루 대표가 먼저 <a href="{JOIN}" target="_blank" rel="noopener">루비서플라이 회원 가입</a>을 진행해 주세요. 회원만 신청하실 수 있습니다.'
     form_attrs = f' action="{a(ep)}" method="post"' if ep else ""
     side_end = (gb_submit_block(p) + "\n        " + gb_kakao_block(p, hidden=True)) if ep else gb_kakao_block(p)
     note = (f'부가세 포함, {p["shipping"]}, 결제는 {p["payment"]}로만 받고, 세금계산서와 현금영수증을 발행해 드립니다. '
